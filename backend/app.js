@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 
@@ -6,6 +7,7 @@ const fornecedorRouter = require('./routers/fornecedorRouter');
 const estoqueRouter = require('./routers/estoqueRouter');
 
 const sequelize = require('./config/db');
+require('./associacoes');
 
 const app = express();
 

@@ -1,0 +1,35 @@
+const sequelize = require('./config/db');
+
+async function migrar() {
+    try {
+        console.log('Iniciando migração...');
+
+        await sequelize.authenticate();
+
+        console.log('Conexão com o banco estabelecida!');
+
+    } catch (erro) {
+        console.error('Erro durante a migração:', erro);
+    } finally {
+        await sequelize.close();
+    }
+}
+
+migrar();const sequelize = require('./config/db');
+
+async function migrar() {
+    try {
+        console.log('Iniciando migração...');
+
+        await sequelize.authenticate();
+
+        console.log('Conexão com o banco estabelecida!');
+
+    } catch (erro) {
+        console.error('Erro durante a migração:', erro);
+    } finally {
+        await sequelize.close();
+    }
+}
+
+migrar();

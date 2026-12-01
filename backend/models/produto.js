@@ -27,10 +27,10 @@ const produto = sequelize.define('Produto', {
         type: DataTypes.DATE,
         allowNull: true,
     },
-    categoria: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    }
+   categoriaId: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+}
 });
 
 module.exports = produto;

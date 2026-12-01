@@ -8,6 +8,12 @@ const estoque = sequelize.define("estoque", {
         allowNull: false
     },
 
+      produtoId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        unique: true
+    },
+
     nome: {
         type: DataTypes.STRING,
         allowNull: false
