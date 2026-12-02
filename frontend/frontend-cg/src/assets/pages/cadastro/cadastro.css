@@ -1,0 +1,86 @@
+
+.tela-cadastro {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4d8b1;
+  padding: 20px;
+}
+
+.form-cadastro {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.form-cadastro h1 {
+  color: #65451e;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.form-cadastro h2 {
+  color: #a47d32;
+  font-size: 17px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.form-cadastro label {
+  color: #65451e;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+.form-cadastro input {
+  padding: 12px;
+  border: 1px solid #d5c3a8;
+  border-radius: 7px;
+  margin-bottom: 18px;
+  outline: none;
+}
+
+.form-cadastro input:focus {
+  border-color: #a47d32;
+}
+
+.form-cadastro button {
+  background: #a47d32;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.form-cadastro button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.form-cadastro p {
+  text-align: center;
+  margin-top: 20px;
+  color: #65451e;
+}
+
+.form-cadastro a {
+  color: #a47d32;
+  font-weight: bold;
+}
+
+.mensagem-erro {
+  color: red !important;
+}
+
+.mensagem-sucesso {
+  color: green !important;
+}

@@ -5,6 +5,9 @@ const cors = require('cors');
 const produtoRouter = require('./routers/produtoRouter');
 const fornecedorRouter = require('./routers/fornecedorRouter');
 const estoqueRouter = require('./routers/estoqueRouter');
+const categoriaRouter = require('./routers/categoriaRouter');
+const usuarioRouter = require('./routers/usuarioRouter');
+const movimentacaoRouter = require('./routers/movimentacaoRouter');
 
 const sequelize = require('./config/db');
 require('./associacoes');
@@ -17,6 +20,10 @@ app.use(cors());
 app.use('/produtos', produtoRouter);
 app.use('/fornecedor', fornecedorRouter);
 app.use('/estoque', estoqueRouter);
+app.use('/categoria', categoriaRouter);
+app.use('/usuario', usuarioRouter);
+app.use('/movimentacao', movimentacaoRouter);
+console.log("ROTA /usuario registrada no app!");
 
 sequelize.authenticate()
     .then(() => {

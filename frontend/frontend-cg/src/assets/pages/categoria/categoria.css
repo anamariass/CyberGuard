@@ -1,0 +1,124 @@
+
+.categoria-container {
+  min-height: 100vh;
+  padding: 35px;
+  background: #f4d8b1;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* BOTÃO VOLTAR */
+.categoria-container > button:first-child {
+  padding: 12px 20px;
+  margin-bottom: 25px;
+  background: #a96620;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* FORMULÁRIO */
+.categoria-container form {
+  width: 340px;
+  max-width: 100%;
+  margin: 20px auto 25px;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(100, 65, 25, 0.15);
+  box-sizing: border-box;
+}
+
+.categoria-container h1 {
+  background: #ffc04f;
+  color: #49391f;
+  text-align: center;
+  padding: 12px;
+  margin: 0 0 25px;
+  font-size: 27px;
+  border-radius: 8px 8px 0 0;
+}
+
+.categoria-container input {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  margin: 15px 0;
+  border: 2px solid #a36d2c;
+  border-radius: 7px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.categoria-container input:focus {
+  border-color: #d99a32;
+}
+
+.categoria-container form button {
+  display: block;
+  min-width: 155px;
+  padding: 11px 18px;
+  margin: 20px auto 0;
+  background: #a47d32;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.categoria-container button:hover {
+  opacity: 0.88;
+}
+
+/* LISTAGEM */
+.categoria-container h2 {
+  color: #65451e;
+  font-size: 25px;
+  margin: 25px 0;
+}
+
+.categoria-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  max-width: 600px;
+  margin: 12px auto;
+  padding: 18px;
+  background: white;
+  border-radius: 9px;
+  box-shadow: 0 3px 8px rgba(100, 65, 25, 0.10);
+}
+
+.categoria-card p {
+  color: #333;
+  margin: 8px 0;
+}
+
+.categoria-card button {
+  padding: 10px 15px;
+  background: #a47d32;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .categoria-container {
+    padding: 18px;
+  }
+
+  .categoria-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

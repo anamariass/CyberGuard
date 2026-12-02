@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import api from "../../../api";
 import "./produto.css";
@@ -7,6 +8,7 @@ const edit = "/editProduto.svg";
 
 function Produtos({ onVoltar }) {
   const [produtos, setProdutos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [produtoEditando, setProdutoEditando] = useState(null);
 
   const inputNomeRef = useRef();
@@ -25,31 +27,52 @@ function Produtos({ onVoltar }) {
     }
   }
 
-  async function createProdutos() {
-    console.log("1 - Clique no cadastrar");
+  async function getCategorias() {
+    try {
+      const resposta = await api.get("/categoria/listar");
+      setCategorias(resposta.data);
+    } catch (erro) {
+      console.error("ERRO AO BUSCAR CATEGORIAS:", erro);
+    }
+  }
 
+  function limparFormulario() {
+    inputNomeRef.current.value = "";
+    inputDescricaoRef.current.value = "";
+    inputCategoriaRef.current.value = "";
+    inputQuantidadeRef.current.value = "";
+    inputPrecoRef.current.value = "";
+    inputDataEntradaRef.current.value = "";
+    setProdutoEditando(null);
+  }
+
+  async function createProdutos() {
     try {
       const resposta = await api.post("/produtos/cadastrar", {
         nome: inputNomeRef.current.value,
         descricao: inputDescricaoRef.current.value,
-        categoria: inputCategoriaRef.current.value,
+        categoriaId: Number(inputCategoriaRef.current.value),
         quantidade: Number(inputQuantidadeRef.current.value),
         preco: Number(inputPrecoRef.current.value),
         dataentrada: inputDataEntradaRef.current.value,
       });
 
-      console.log("2 - Resposta do backend:", resposta.data);
+      console.log("Produto cadastrado:", resposta.data);
 
-      getProdutos();
+      await getProdutos();
+      limparFormulario();
+
     } catch (erro) {
       console.error("ERRO AO CADASTRAR:", erro);
     }
   }
 
   async function deleteProdutos(id) {
+    if (!window.confirm("Deseja excluir este produto?")) return;
+
     try {
       await api.delete(`/produtos/excluir/${id}`);
-      getProdutos();
+      await getProdutos();
     } catch (erro) {
       console.error("ERRO AO EXCLUIR:", erro);
     }
@@ -60,14 +83,15 @@ function Produtos({ onVoltar }) {
       await api.put(`/produtos/atualizar/${produtoEditando}`, {
         nome: inputNomeRef.current.value,
         descricao: inputDescricaoRef.current.value,
-        categoria: inputCategoriaRef.current.value,
+        categoriaId: Number(inputCategoriaRef.current.value),
         quantidade: Number(inputQuantidadeRef.current.value),
         preco: Number(inputPrecoRef.current.value),
         dataentrada: inputDataEntradaRef.current.value,
       });
 
-      setProdutoEditando(null);
-      getProdutos();
+      await getProdutos();
+      limparFormulario();
+
     } catch (erro) {
       console.error("ERRO AO EDITAR:", erro);
     }
@@ -75,8 +99,8 @@ function Produtos({ onVoltar }) {
 
   function selecionarProduto(produto) {
     inputNomeRef.current.value = produto.nome;
-    inputDescricaoRef.current.value = produto.descricao;
-    inputCategoriaRef.current.value = produto.categoria;
+    inputDescricaoRef.current.value = produto.descricao || "";
+    inputCategoriaRef.current.value = produto.categoriaId || "";
     inputQuantidadeRef.current.value = produto.quantidade;
     inputPrecoRef.current.value = produto.preco;
 
@@ -89,6 +113,7 @@ function Produtos({ onVoltar }) {
 
   useEffect(() => {
     getProdutos();
+    getCategorias();
   }, []);
 
   return (
@@ -105,9 +130,7 @@ function Produtos({ onVoltar }) {
         onSubmit={(e) => {
           e.preventDefault();
 
-          console.log("FORMULÁRIO ENVIADO");
-
-          if (produtoEditando) {
+          if (produtoEditando !== null) {
             editProdutos();
           } else {
             createProdutos();
@@ -126,6 +149,7 @@ function Produtos({ onVoltar }) {
           name="nome"
           type="text"
           ref={inputNomeRef}
+          required
         />
 
         <label htmlFor="descricao" className="sr-only">
@@ -144,13 +168,26 @@ function Produtos({ onVoltar }) {
           Categoria do produto
         </label>
 
-        <input
+        <select
           id="categoria"
-          placeholder="Categoria"
-          name="categoria"
-          type="text"
+          name="categoriaId"
           ref={inputCategoriaRef}
-        />
+          required
+          defaultValue=""
+        >
+          <option value="" disabled>
+            Selecione uma categoria
+          </option>
+
+          {categorias.map((categoria) => (
+            <option
+              key={categoria.id}
+              value={categoria.id}
+            >
+              {categoria.nome}
+            </option>
+          ))}
+        </select>
 
         <label htmlFor="quantidade" className="sr-only">
           Quantidade do produto
@@ -161,7 +198,9 @@ function Produtos({ onVoltar }) {
           placeholder="Quantidade"
           name="quantidade"
           type="number"
+          min="0"
           ref={inputQuantidadeRef}
+          required
         />
 
         <label htmlFor="preco" className="sr-only">
@@ -173,7 +212,10 @@ function Produtos({ onVoltar }) {
           placeholder="Preço"
           name="preco"
           type="number"
+          min="0"
+          step="0.01"
           ref={inputPrecoRef}
+          required
         />
 
         <label htmlFor="dataEntrada" className="sr-only">
@@ -188,8 +230,14 @@ function Produtos({ onVoltar }) {
         />
 
         <button type="submit">
-          {produtoEditando ? "Salvar" : "Cadastrar"}
+          {produtoEditando !== null ? "Salvar alterações" : "Cadastrar"}
         </button>
+
+        {produtoEditando !== null && (
+          <button type="button" onClick={limparFormulario}>
+            Cancelar edição
+          </button>
+        )}
       </form>
 
       {produtos.map((produto) => (
@@ -213,7 +261,7 @@ function Produtos({ onVoltar }) {
             </p>
 
             <p>
-              <strong>Data de entrada:</strong>{" "}
+              Data de entrada:{" "}
               {produto.dataentrada
                 ? new Date(produto.dataentrada).toLocaleDateString(
                     "pt-BR",
@@ -221,20 +269,20 @@ function Produtos({ onVoltar }) {
                   )
                 : "Não informada"}
             </p>
+
           </div>
 
           <div className="card-buttons">
 
             <button
+              type="button"
               onClick={() => deleteProdutos(produto.id)}
             >
-              <img
-                src={trash}
-                alt="Excluir produto"
-              />
+              <img src={trash} alt="Excluir produto" />
             </button>
 
             <button
+              type="button"
               onClick={() => selecionarProduto(produto)}
             >
               <img
@@ -249,7 +297,6 @@ function Produtos({ onVoltar }) {
             </button>
 
           </div>
-
         </div>
       ))}
 

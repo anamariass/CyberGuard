@@ -1,0 +1,73 @@
+
+.movimentacao-container {
+  min-height: 100vh;
+  padding: 35px;
+  background: #f4d8b1;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.movimentacao-container form {
+  width: 430px;
+  max-width: 100%;
+  margin: 25px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(100, 65, 25, 0.15);
+  box-sizing: border-box;
+}
+
+.movimentacao-container h1 {
+  background: #ffc04f;
+  color: #49391f;
+  text-align: center;
+  padding: 12px;
+  font-size: 24px;
+  border-radius: 8px;
+}
+
+.movimentacao-container h2 {
+  color: #65451e;
+}
+
+.movimentacao-container input,
+.movimentacao-container select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0 17px;
+  border: 2px solid #a36d2c;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.movimentacao-container label {
+  color: #65451e;
+  font-weight: bold;
+}
+
+.movimentacao-container button {
+  padding: 11px 16px;
+  margin: 5px;
+  background: #a47d32;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.movimentacao-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  max-width: 700px;
+  margin: 15px auto;
+  padding: 18px;
+  background: white;
+  border-radius: 9px;
+  box-shadow: 0 3px 8px rgba(100, 65, 25, 0.10);
+}

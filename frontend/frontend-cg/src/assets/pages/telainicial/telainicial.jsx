@@ -1,12 +1,41 @@
+
+import { useState } from "react";
+import api from "../../../api";
 import "./telainicial.css";
 
-function Telainicial({ onEntrar }) {
+function Telainicial({ onEntrar, onCadastro }) {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+
+  async function fazerLogin(e) {
+    e.preventDefault();
+    setErro("");
+    setCarregando(true);
+
+    try {
+      const resposta = await api.post("/usuario/login", {
+        email,
+        senha
+      });
+
+      onEntrar(resposta.data.usuario);
+
+    } catch (error) {
+      setErro(
+        error.response?.data?.mensagem ||
+        "Não foi possível entrar. Verifique seu email e senha."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
 
   return (
     <main className="tela-login">
 
       <section className="imagem">
-
         <div className="texto-imagem">
 
           <strong>
@@ -20,25 +49,20 @@ function Telainicial({ onEntrar }) {
           <img src="/FotoTelai.jpeg" alt="Estoque" />
 
         </div>
-
       </section>
 
-      <form>
+      <form onSubmit={fazerLogin}>
 
         <div className="mb-3">
 
           <h1>Bem-vindo</h1>
-
           <h2>Acesse sua conta para começar</h2>
 
           <br />
 
           <div className="mb-3">
 
-            <label
-              htmlFor="email"
-              className="form-label"
-            >
+            <label htmlFor="email" className="form-label">
               Email
             </label>
 
@@ -47,6 +71,9 @@ function Telainicial({ onEntrar }) {
               className="form-control"
               id="email"
               placeholder="Digite seu email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
             />
 
           </div>
@@ -55,10 +82,7 @@ function Telainicial({ onEntrar }) {
 
           <div className="mb-3">
 
-            <label
-              htmlFor="senha"
-              className="form-label"
-            >
+            <label htmlFor="senha" className="form-label">
               Senha
             </label>
 
@@ -67,20 +91,29 @@ function Telainicial({ onEntrar }) {
               className="form-control"
               id="senha"
               placeholder="Digite sua senha"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
             />
 
           </div>
 
         </div>
 
+        {erro && (
+          <p style={{ color: "red" }}>
+            {erro}
+          </p>
+        )}
+
         <br />
 
         <button
-          type="button"
+          type="submit"
           className="btn"
-          onClick={onEntrar}
+          disabled={carregando}
         >
-          ENTRAR
+          {carregando ? "ENTRANDO..." : "ENTRAR"}
         </button>
 
         <br />
@@ -88,7 +121,14 @@ function Telainicial({ onEntrar }) {
 
         <p className="cadastro">
           Não tem uma conta?{" "}
-          <a href="#">
+
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              onCadastro();
+            }}
+          >
             Cadastre-se aqui
           </a>
         </p>
