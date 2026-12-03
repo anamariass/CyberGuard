@@ -1,14 +1,20 @@
 
 const express = require("express");
 const router = express.Router();
-
-console.log("usuarioRouter carregado!");
+const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const { promisify } = require("util");
 
 const Usuario = require("../models/usuario");
 
-const crypto = require("crypto");
-const { promisify } = require("util");
+const {
+  verificarToken,
+  autorizar
+} = require("../middlewares/autorizacao");
+
 const scrypt = promisify(crypto.scrypt);
+
+console.log("usuarioRouter carregado!");
 
 // CRIPTOGRAFAR SENHA
 async function criptografarSenha(senha) {
@@ -53,8 +59,21 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    res.json({
+    // GERAR TOKEN JWT
+    const token = jwt.sign(
+      {
+        id: usuario.id,
+        tipo: usuario.tipo
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "2h"
+      }
+    );
+
+    return res.json({
       mensagem: "Login realizado com sucesso!",
+      token,
       usuario: {
         id: usuario.id,
         nome: usuario.nome,
@@ -64,7 +83,7 @@ router.post("/login", async (req, res) => {
     });
 
   } catch (erro) {
-    res.status(500).json({
+    return res.status(500).json({
       erro: erro.message
     });
   }
@@ -73,11 +92,21 @@ router.post("/login", async (req, res) => {
 // CADASTRAR USUÁRIO
 router.post("/cadastrar", async (req, res) => {
   try {
-    const { nome, email, senha, tipo } = req.body;
+    const { nome, email, senha } = req.body;
 
     if (!nome || !email || !senha) {
       return res.status(400).json({
         mensagem: "Preencha nome, email e senha."
+      });
+    }
+
+    const usuarioExistente = await Usuario.findOne({
+      where: { email }
+    });
+
+    if (usuarioExistente) {
+      return res.status(409).json({
+        mensagem: "Este email já está cadastrado."
       });
     }
 
@@ -87,10 +116,11 @@ router.post("/cadastrar", async (req, res) => {
       nome,
       email,
       senha: senhaHash,
-      tipo: tipo || "funcionario"
+      tipo: "funcionario"
     });
 
-    res.status(201).json({
+    return res.status(201).json({
+      mensagem: "Usuário cadastrado com sucesso!",
       id: usuario.id,
       nome: usuario.nome,
       email: usuario.email,
@@ -98,107 +128,127 @@ router.post("/cadastrar", async (req, res) => {
     });
 
   } catch (erro) {
-    res.status(500).json({
+    return res.status(500).json({
       erro: erro.message
     });
   }
 });
 
-// LISTAR USUÁRIOS
-router.get("/listar", async (req, res) => {
-  try {
-    const usuarios = await Usuario.findAll({
-      attributes: { exclude: ["senha"] }
-    });
+// LISTAR USUÁRIOS - SOMENTE ADMINISTRADOR
+router.get(
+  "/listar",
+  verificarToken,
+  autorizar("administrador"),
+  async (req, res) => {
+    try {
+      const usuarios = await Usuario.findAll({
+        attributes: { exclude: ["senha"] }
+      });
 
-    res.json(usuarios);
+      return res.json(usuarios);
 
-  } catch (erro) {
-    res.status(500).json({
-      erro: erro.message
-    });
-  }
-});
-
-// BUSCAR USUÁRIO
-router.get("/:id", async (req, res) => {
-  try {
-    const usuario = await Usuario.findByPk(req.params.id, {
-      attributes: { exclude: ["senha"] }
-    });
-
-    if (!usuario) {
-      return res.status(404).json({
-        mensagem: "Usuário não encontrado."
+    } catch (erro) {
+      return res.status(500).json({
+        erro: erro.message
       });
     }
-
-    res.json(usuario);
-
-  } catch (erro) {
-    res.status(500).json({
-      erro: erro.message
-    });
   }
-});
+);
 
-// ATUALIZAR USUÁRIO
-router.put("/atualizar/:id", async (req, res) => {
-  try {
-    const { nome, email, senha, tipo } = req.body;
+// BUSCAR USUÁRIO - SOMENTE ADMINISTRADOR
+router.get(
+  "/:id",
+  verificarToken,
+  autorizar("administrador"),
+  async (req, res) => {
+    try {
+      const usuario = await Usuario.findByPk(req.params.id, {
+        attributes: { exclude: ["senha"] }
+      });
 
-    const dados = { nome, email, tipo };
+      if (!usuario) {
+        return res.status(404).json({
+          mensagem: "Usuário não encontrado."
+        });
+      }
 
-    if (senha) {
-      dados.senha = await criptografarSenha(senha);
-    }
+      return res.json(usuario);
 
-    const [afetados] = await Usuario.update(dados, {
-      where: { id: req.params.id }
-    });
-
-    if (afetados === 0) {
-      return res.status(404).json({
-        mensagem: "Usuário não encontrado."
+    } catch (erro) {
+      return res.status(500).json({
+        erro: erro.message
       });
     }
-
-    res.json({
-      mensagem: "Usuário atualizado com sucesso!"
-    });
-
-  } catch (erro) {
-    res.status(500).json({
-      erro: erro.message
-    });
   }
-});
+);
 
-// EXCLUIR USUÁRIO
-router.delete("/excluir/:id", async (req, res) => {
-  try {
-    const afetados = await Usuario.destroy({
-      where: { id: req.params.id }
-    });
+// ATUALIZAR USUÁRIO - SOMENTE ADMINISTRADOR
+router.put(
+  "/atualizar/:id",
+  verificarToken,
+  autorizar("administrador"),
+  async (req, res) => {
+    try {
+      const { nome, email, senha, tipo } = req.body;
 
-    if (afetados === 0) {
-      return res.status(404).json({
-        mensagem: "Usuário não encontrado."
+      const dados = { nome, email, tipo };
+
+      if (senha) {
+        dados.senha = await criptografarSenha(senha);
+      }
+
+      const [afetados] = await Usuario.update(dados, {
+        where: { id: req.params.id }
+      });
+
+      if (afetados === 0) {
+        return res.status(404).json({
+          mensagem: "Usuário não encontrado."
+        });
+      }
+
+      return res.json({
+        mensagem: "Usuário atualizado com sucesso!"
+      });
+
+    } catch (erro) {
+      return res.status(500).json({
+        erro: erro.message
       });
     }
-
-    res.json({
-      mensagem: "Usuário excluído com sucesso!"
-    });
-
-  } catch (erro) {
-    res.status(500).json({
-      erro: erro.message
-    });
   }
-});
+);
 
-// TESTE: MOSTRAR ROTAS REGISTRADAS
+// EXCLUIR USUÁRIO - SOMENTE ADMINISTRADOR
+router.delete(
+  "/excluir/:id",
+  verificarToken,
+  autorizar("administrador"),
+  async (req, res) => {
+    try {
+      const afetados = await Usuario.destroy({
+        where: { id: req.params.id }
+      });
+
+      if (afetados === 0) {
+        return res.status(404).json({
+          mensagem: "Usuário não encontrado."
+        });
+      }
+
+      return res.json({
+        mensagem: "Usuário excluído com sucesso!"
+      });
+
+    } catch (erro) {
+      return res.status(500).json({
+        erro: erro.message
+      });
+    }
+  }
+);
+
+// MOSTRAR ROTAS REGISTRADAS
 console.log(
   "ROTAS DE USUÁRIO:",
   router.stack

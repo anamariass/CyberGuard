@@ -11,6 +11,9 @@ function Menu({
   onUsuario,
   onMovimentacao
 }) {
+  // IDENTIFICAR O TIPO DE USUÁRIO
+  const isAdmin = usuario?.tipo === "administrador";
+
   return (
     <main className="dashboard">
 
@@ -48,10 +51,13 @@ function Menu({
             Categorias
           </button>
 
-          <button className="item-menu" onClick={onUsuario}>
-            <span>👥</span>
-            Usuários
-          </button>
+          {/* SOMENTE ADMINISTRADOR */}
+          {isAdmin && (
+            <button className="item-menu" onClick={onUsuario}>
+              <span>👥</span>
+              Usuários
+            </button>
+          )}
 
           <button className="item-menu" onClick={onMovimentacao}>
             <span>🔄</span>
@@ -70,6 +76,7 @@ function Menu({
       <section className="conteudo">
 
         <div className="cabecalho">
+
           <h2>
             Olá, {usuario?.nome || "bem-vinda"}!
           </h2>
@@ -78,11 +85,10 @@ function Menu({
             Seja bem-vindo(a) ao seu painel do CyberGuard.
           </p>
 
-          {usuario?.tipo && (
-            <p>
-              Perfil: {usuario.tipo}
-            </p>
-          )}
+          <p>
+            Perfil: {isAdmin ? "Administrador" : "Funcionário"}
+          </p>
+
         </div>
 
         <div className="cards">
@@ -96,7 +102,7 @@ function Menu({
           <div className="menu-card">
             <div className="icone-card">▥</div>
             <h3>Produtos</h3>
-            <button onClick={onProdutos}>Criar produtos</button>
+            <button onClick={onProdutos}>Ver produtos</button>
           </div>
 
           <div className="menu-card">
@@ -111,11 +117,14 @@ function Menu({
             <button onClick={onCategoria}>Ver categorias</button>
           </div>
 
-          <div className="menu-card">
-            <div className="icone-card">👥</div>
-            <h3>Usuários</h3>
-            <button onClick={onUsuario}>Ver usuários</button>
-          </div>
+          {/* CARD DE USUÁRIOS SOMENTE PARA ADMINISTRADOR */}
+          {isAdmin && (
+            <div className="menu-card">
+              <div className="icone-card">👥</div>
+              <h3>Usuários</h3>
+              <button onClick={onUsuario}>Ver usuários</button>
+            </div>
+          )}
 
           <div className="menu-card">
             <div className="icone-card">🔄</div>

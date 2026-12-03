@@ -15,16 +15,25 @@ function App() {
   const [pagina, setPagina] = useState("login");
   const [usuarioLogado, setUsuarioLogado] = useState(null);
 
+  // VERIFICAR SE É ADMINISTRADOR
+  const isAdmin = usuarioLogado?.tipo === "administrador";
+
+  // ENTRAR NO SISTEMA
   function handleEntrar(usuario) {
     setUsuarioLogado(usuario);
     setPagina("menu");
   }
 
+  // SAIR DA CONTA
   function handleSair() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+
     setUsuarioLogado(null);
     setPagina("login");
   }
 
+  // VOLTAR AO MENU
   function handleVoltar() {
     setPagina("menu");
   }
@@ -53,7 +62,11 @@ function App() {
           onEstoque={() => setPagina("estoque")}
           onProdutos={() => setPagina("produtos")}
           onCategoria={() => setPagina("categoria")}
-          onUsuario={() => setPagina("usuario")}
+          onUsuario={() => {
+            if (isAdmin) {
+              setPagina("usuario");
+            }
+          }}
           onMovimentacao={() => setPagina("movimentacao")}
         />
       )}
@@ -75,7 +88,17 @@ function App() {
       )}
 
       {pagina === "usuario" && (
-        <Usuario onVoltar={handleVoltar} />
+        isAdmin ? (
+          <Usuario onVoltar={handleVoltar} />
+        ) : (
+          <div>
+            <h2>Acesso negado!</h2>
+            <p>Somente administradores podem gerenciar usuários.</p>
+            <button onClick={handleVoltar}>
+              Voltar ao menu
+            </button>
+          </div>
+        )
       )}
 
       {pagina === "movimentacao" && (

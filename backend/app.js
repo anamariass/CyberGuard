@@ -1,4 +1,6 @@
 
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 
@@ -17,26 +19,32 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
+// Rotas
 app.use('/produtos', produtoRouter);
 app.use('/fornecedor', fornecedorRouter);
 app.use('/estoque', estoqueRouter);
 app.use('/categoria', categoriaRouter);
 app.use('/usuario', usuarioRouter);
 app.use('/movimentacao', movimentacaoRouter);
-console.log("ROTA /usuario registrada no app!");
 
-sequelize.authenticate()
-    .then(() => {
-        console.log('Banco conectado!');
-        return sequelize.sync();
-    })
-    .then(() => {
-        console.log('Tabelas criadas!');
-    })
-    .catch((erro) => {
-        console.error('Erro ao conectar:', erro);
-    });
+console.log('Rotas registradas!');
 
-app.listen(3000, () => {
-    console.log('Servidor rodando na porta 3000!');
-});
+// Conexão com o banco e inicialização do servidor
+async function iniciarServidor() {
+    try {
+        await sequelize.authenticate();
+        console.log('Banco conectado com sucesso!');
+
+        await sequelize.sync();
+        console.log('Tabelas sincronizadas!');
+
+        app.listen(3000, () => {
+            console.log('Servidor rodando na porta 3000!');
+        });
+
+    } catch (erro) {
+        console.error('Erro ao conectar ou sincronizar o banco:', erro);
+    }
+}
+
+iniciarServidor();

@@ -4,10 +4,15 @@ const router = express.Router();
 
 const Produto = require('../models/produto');
 
+const {
+  verificarToken,
+  autorizar
+} = require('../middlewares/autorizacao');
+
 console.log("produtoRoutes carregado!");
 
-// CADASTRAR PRODUTO
-router.post("/cadastrar", async (req, res) => {
+// CADASTRAR PRODUTO - SOMENTE ADMINISTRADOR
+router.post("/cadastrar", verificarToken, autorizar("administrador"), async (req, res) => {
   try {
     const produto = await Produto.create({
       nome: req.body.nome,
@@ -26,8 +31,8 @@ router.post("/cadastrar", async (req, res) => {
   }
 });
 
-// LISTAR PRODUTOS
-router.get("/listar", async (req, res) => {
+// LISTAR PRODUTOS - ADMINISTRADOR E FUNCIONÁRIO
+router.get("/listar", verificarToken, autorizar("administrador", "funcionario"), async (req, res) => {
   try {
     const produtos = await Produto.findAll();
 
@@ -39,8 +44,8 @@ router.get("/listar", async (req, res) => {
   }
 });
 
-// BUSCAR PRODUTO POR ID
-router.get("/:id", async (req, res) => {
+// BUSCAR PRODUTO POR ID - ADMINISTRADOR E FUNCIONÁRIO
+router.get("/:id", verificarToken, autorizar("administrador", "funcionario"), async (req, res) => {
   try {
     const dados = await Produto.findByPk(req.params.id);
 
@@ -58,8 +63,8 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// ATUALIZAR PRODUTO
-router.put("/atualizar/:id", async (req, res) => {
+// ATUALIZAR PRODUTO - SOMENTE ADMINISTRADOR
+router.put("/atualizar/:id", verificarToken, autorizar("administrador"), async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -90,8 +95,8 @@ router.put("/atualizar/:id", async (req, res) => {
   }
 });
 
-// EXCLUIR PRODUTO
-router.delete("/excluir/:id", async (req, res) => {
+// EXCLUIR PRODUTO - SOMENTE ADMINISTRADOR
+router.delete("/excluir/:id", verificarToken, autorizar("administrador"), async (req, res) => {
   try {
     const linhasAfetadas = await Produto.destroy({
       where: { id: req.params.id }
@@ -114,4 +119,3 @@ router.delete("/excluir/:id", async (req, res) => {
 });
 
 module.exports = router;
-    

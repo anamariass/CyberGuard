@@ -3,6 +3,11 @@ const router = express.Router();
 const sequelize = require("../config/db");
 const Fornecedor = require('../models/fornecedor');
 
+const {
+    verificarToken,
+    autorizar
+} = require("../middlewares/autorizacao");
+
 console.log("fornecedorRoutes carregado!");
 
 router.post("/cadastrar", async (req, res) => {

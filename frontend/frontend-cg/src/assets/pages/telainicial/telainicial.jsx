@@ -20,7 +20,20 @@ function Telainicial({ onEntrar, onCadastro }) {
         senha
       });
 
-      onEntrar(resposta.data.usuario);
+      // RECEBER OS DADOS DO BACKEND
+      const dados = resposta.data;
+
+      // SALVAR TOKEN JWT
+      localStorage.setItem("token", dados.token);
+
+      // SALVAR DADOS DO USUÁRIO
+      localStorage.setItem(
+        "usuario",
+        JSON.stringify(dados.usuario)
+      );
+
+      // ENTRAR NO SISTEMA
+      onEntrar(dados.usuario);
 
     } catch (error) {
       setErro(
