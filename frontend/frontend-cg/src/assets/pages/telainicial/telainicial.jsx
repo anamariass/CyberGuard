@@ -8,6 +8,7 @@ function Telainicial({ onEntrar, onCadastro }) {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   async function fazerLogin(e) {
     e.preventDefault();
@@ -20,19 +21,14 @@ function Telainicial({ onEntrar, onCadastro }) {
         senha
       });
 
-      // RECEBER OS DADOS DO BACKEND
       const dados = resposta.data;
 
-      // SALVAR TOKEN JWT
       localStorage.setItem("token", dados.token);
-
-      // SALVAR DADOS DO USUÁRIO
       localStorage.setItem(
         "usuario",
         JSON.stringify(dados.usuario)
       );
 
-      // ENTRAR NO SISTEMA
       onEntrar(dados.usuario);
 
     } catch (error) {
@@ -48,40 +44,79 @@ function Telainicial({ onEntrar, onCadastro }) {
   return (
     <main className="tela-login">
 
+      {/* LADO ESQUERDO */}
       <section className="imagem">
+
+        <img
+          src="/FotoTelai.jpeg"
+          alt="Organização de estoque"
+          className="imagem-fundo"
+        />
+
+        <div className="imagem-overlay"></div>
+
         <div className="texto-imagem">
 
-          <strong>
-            <h1>
-              Organize seu <br />
-              estoque <span>com</span> <br />
-              <span>facilidade</span>
-            </h1>
-          </strong>
+          <div className="marca-login">
+            <div className="logo-login">CG</div>
 
-          <img src="/FotoTelai.jpeg" alt="Estoque" />
+            <div>
+              <h2>CyberGuard</h2>
+              <p>Controle e segurança</p>
+            </div>
+          </div>
+
+          <div className="mensagem-login">
+
+            <h1>
+              Organize seu
+              <br />
+              estoque com
+              <br />
+              <span>facilidade.</span>
+            </h1>
+
+            <p>
+              Gerencie seus produtos, fornecedores
+              e movimentações de forma simples e segura.
+            </p>
+
+            <div className="linha-decorativa"></div>
+
+          </div>
+
+          <span className="texto-rodape">
+            CYBERGUARD • SISTEMA DE GERENCIAMENTO
+          </span>
 
         </div>
+
       </section>
 
-      <form onSubmit={fazerLogin}>
+      {/* LADO DIREITO */}
+      <section className="area-formulario">
 
-        <div className="mb-3">
+        <form className="form-login" onSubmit={fazerLogin}>
 
-          <h1>Bem-vindo</h1>
-          <h2>Acesse sua conta para começar</h2>
+          <div className="icone-bemvindo">
+            CG
+          </div>
 
-          <br />
+          <h1>Bem-vindo!</h1>
 
-          <div className="mb-3">
+          <p className="descricao-login">
+            Acesse sua conta para começar
+          </p>
 
-            <label htmlFor="email" className="form-label">
+          {/* EMAIL */}
+          <div className="campo-login">
+
+            <label htmlFor="email">
               Email
             </label>
 
             <input
               type="email"
-              className="form-control"
               id="email"
               placeholder="Digite seu email"
               value={email}
@@ -91,62 +126,80 @@ function Telainicial({ onEntrar, onCadastro }) {
 
           </div>
 
-          <br />
+          {/* SENHA */}
+          <div className="campo-login">
 
-          <div className="mb-3">
-
-            <label htmlFor="senha" className="form-label">
+            <label htmlFor="senha">
               Senha
             </label>
 
-            <input
-              type="password"
-              className="form-control"
-              id="senha"
-              placeholder="Digite sua senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              required
-            />
+            <div className="campo-senha">
+
+              <input
+                type={mostrarSenha ? "text" : "password"}
+                id="senha"
+                placeholder="Digite sua senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+              />
+
+              <button
+                type="button"
+                className="mostrar-senha"
+                onClick={() => setMostrarSenha(!mostrarSenha)}
+              >
+                {mostrarSenha ? "Ocultar" : "Mostrar"}
+              </button>
+
+            </div>
 
           </div>
 
-        </div>
+          {/* ERRO */}
+          {erro && (
+            <p className="mensagem-erro">
+              {erro}
+            </p>
+          )}
 
-        {erro && (
-          <p style={{ color: "red" }}>
-            {erro}
-          </p>
-        )}
-
-        <br />
-
-        <button
-          type="submit"
-          className="btn"
-          disabled={carregando}
-        >
-          {carregando ? "ENTRANDO..." : "ENTRAR"}
-        </button>
-
-        <br />
-        <br />
-
-        <p className="cadastro">
-          Não tem uma conta?{" "}
-
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              onCadastro();
-            }}
+          {/* BOTÃO ENTRAR */}
+          <button
+            type="submit"
+            className="botao-entrar"
+            disabled={carregando}
           >
-            Cadastre-se aqui
-          </a>
-        </p>
+            {carregando ? "ENTRANDO..." : "ENTRAR →"}
+          </button>
 
-      </form>
+          <div className="divisor-login">
+            <span></span>
+            ou
+            <span></span>
+          </div>
+
+          {/* CADASTRO */}
+          <p className="cadastro">
+            Não tem uma conta?
+
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                onCadastro();
+              }}
+            >
+              Cadastre-se aqui
+            </a>
+          </p>
+
+          <p className="seguranca-login">
+            Seus dados estão protegidos
+          </p>
+
+        </form>
+
+      </section>
 
     </main>
   );

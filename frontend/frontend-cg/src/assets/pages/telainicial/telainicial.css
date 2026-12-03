@@ -1,147 +1,539 @@
+
+/* =========================
+   CONFIGURAÇÕES GERAIS
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-    background-color: #fdce77;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .tela-login {
-    background-color: #fdce77;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  background: #fff2dc;
 }
 
-.tela-login {
-    display: flex;
-    height: 100vh;
-    width: 100%;
-    overflow: hidden;
 
-}
+/* =========================
+   LADO ESQUERDO - IMAGEM
+========================= */
 
 .imagem {
-    width: 50%;
-    height: 100%;
-    position: left;
-    overflow: hidden;
+  width: 52%;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
 }
+
+.imagem-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.imagem-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(87, 43, 10, 0.72),
+    rgba(139, 75, 16, 0.35),
+    rgba(255, 159, 45, 0.12)
+  );
+}
+
+
+/* =========================
+   CONTEÚDO DA IMAGEM
+========================= */
 
 .texto-imagem {
-    width: 100%;
-    height: 100%;
-    position: left;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 55px 65px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  color: white;
 }
 
-.texto-imagem img {
-    width: 700px;
-    height: auto;
-    position: absolute;
-    left: 0px;
-    top: 0px;
-    filter: brightness(50%);
+
+/* LOGO */
+
+.marca-login {
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
-.texto-imagem strong {
-    position: absolute;
-    left: 150px;
-    top: 15px;
-    z-index: 2;
-    color: #fff;
+.logo-login {
+  width: 60px;
+  height: 60px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f59a23;
+  border-radius: 17px;
+
+  color: white;
+  font-size: 23px;
+  font-weight: 800;
 }
 
-.texto-imagem h1 {
-  font-family: 'Poppins', sans-serif;
-  font-size: 60px;
+.marca-login h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.marca-login p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+
+/* =========================
+   FRASE CENTRALIZADA
+========================= */
+
+.mensagem-login {
+  width: 100%;
+  max-width: 570px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.mensagem-login h1 {
+  margin: 0;
+
+  font-size: clamp(38px, 4.5vw, 62px);
+  line-height: 1.12;
+  font-weight: 800;
+
+  color: white;
+  text-align: center;
+}
+
+/* PALAVRA FACILIDADE */
+
+.mensagem-login h1 span {
+  color: #ffd166;
+  font-weight: 800;
+}
+
+.mensagem-login p {
+  max-width: 440px;
+  margin: 25px auto 0;
+
+  font-size: 19px;
+  line-height: 1.6;
+
+  color: #fff5e7;
+  text-align: center;
+}
+
+.linha-decorativa {
+  width: 100px;
+  height: 6px;
+
+  margin: 25px auto 0;
+
+  border-radius: 10px;
+  background: #ff9d19;
+}
+
+
+/* RODAPÉ */
+
+.texto-rodape {
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.1;
-}
-
-.texto-imagem h1 span {
-  font-weight: 300;
-}
-
-.tela-login form {
-    position: relative;
-
-    width: 48%;
-    height: 75%;
-
-    background-color: white;
-    border-radius: 18px;
-
-    padding: 45px;
-    margin: auto;
-
-    box-sizing: border-box;
-
-    left: -80px;
-}
-
-.tela-login form h1 {
-    text-align: center;
-    font-size: 55px;
-}
-
-.tela-login form button {
-    display: block;
-    margin: 0 auto;
-
-    background-color: #fabe50;
-    color: rgb(0, 0, 0);
-
-    border: none;
-    border-radius: 8px;
-
-    padding: 12px 35px;
-    font-size: 18px;
-    font-weight: bold;
-
-    cursor: pointer;
-
-    transition: all 0.3s ease;
-}
-
-.tela-login form button:hover {
-    background-color: #ffbe46;
-    transform: scale(1.05);
-}
-
-.tela-login form button:focus-visible {
-    background-color: #ffbe46;
-    outline: 3px solid #000;
-    outline-offset: 3px;
-}
-
-.tela-login form h2 {
-    text-align: center  ;
-    font-size: 20px;
-}
-
-.tela-login form label {
-    font-size: 28px;
-}
-
-.tela-login form input {
-    font-size: 16px;
-    padding: 10px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 
-.tela-login form .cadastro {
-    text-align: center;
-    font-size: 19px;
+/* =========================
+   LADO DIREITO
+========================= */
+
+.area-formulario {
+  width: 48%;
+  min-height: 100vh;
+  padding: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(circle at top right, #ffe0a0, transparent 45%),
+    linear-gradient(135deg, #ffedca, #ffd38b);
 }
 
-.tela-login form input:focus {
-    outline: 3px solid #fabe50;
-    outline-offset: 2px;
+
+/* =========================
+   FORMULÁRIO
+========================= */
+
+.form-login {
+  width: 100%;
+  max-width: 570px;
+  padding: 45px 50px;
+
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+
+  display: flex;
+  flex-direction: column;
+
+  box-shadow: 0 15px 45px rgba(125, 73, 19, 0.13);
 }
 
-.tela-login form .cadastro a:focus-visible {
-    outline: 3px solid #000;
-    outline-offset: 3px;
-    border-radius: 3px;
+
+/* ÍCONE CG */
+
+.icone-bemvindo {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #fff0d7;
+
+  color: #d97706;
+  font-size: 25px;
+  font-weight: 800;
 }
 
-.tela-login form .cadastro a {
-    transition: 0.3s;
+
+/* TÍTULOS */
+
+.form-login h1 {
+  margin: 0;
+
+  text-align: center;
+  color: #71340e;
+
+  font-size: 42px;
+  font-weight: 800;
 }
 
-.tela-login form .cadastro a:hover {
-    color: #e69500;
+.descricao-login {
+  margin: 10px 0 35px;
+
+  text-align: center;
+  color: #92775f;
+
+  font-size: 16px;
+}
+
+
+/* =========================
+   CAMPOS
+========================= */
+
+.campo-login {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.campo-login label {
+  display: block;
+  margin-bottom: 10px;
+
+  color: #633719;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.campo-login input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+
+  border: 1px solid #e2d6c9;
+  border-radius: 13px;
+
+  background: #fffdfa;
+  color: #4d321b;
+
+  font-size: 15px;
+  outline: none;
+
+  transition: 0.25s ease;
+}
+
+.campo-login input:focus {
+  border-color: #ed962c;
+  box-shadow: 0 0 0 4px rgba(237, 150, 44, 0.14);
+}
+
+.campo-login input::placeholder {
+  color: #a99b8d;
+}
+
+
+/* CAMPO DE SENHA */
+
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  padding-right: 80px;
+}
+
+.mostrar-senha {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: auto;
+  padding: 8px;
+
+  border: none;
+  background: transparent;
+
+  color: #a95000;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* =========================
+   MENSAGEM DE ERRO
+========================= */
+
+.mensagem-erro {
+  margin: 0 0 18px;
+  padding: 12px;
+
+  border-radius: 10px;
+  background: #fff0ed;
+  border: 1px solid #ffc9be;
+
+  color: #bd321e;
+  font-size: 14px;
+}
+
+
+/* =========================
+   BOTÃO ENTRAR
+========================= */
+
+.botao-entrar {
+  width: 100%;
+  height: 58px;
+  margin-top: 10px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: linear-gradient(90deg, #f59a18, #f07800);
+
+  color: white;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.botao-entrar:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(220, 111, 0, 0.25);
+  background: linear-gradient(90deg, #ee880d, #d96500);
+}
+
+.botao-entrar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   DIVISOR
+========================= */
+
+.divisor-login {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  margin: 25px 0;
+
+  color: #9a8a7b;
+  font-size: 14px;
+}
+
+.divisor-login span {
+  flex: 1;
+  height: 1px;
+  background: #e9dfd5;
+}
+
+
+/* =========================
+   CADASTRO
+========================= */
+
+.cadastro {
+  margin: 0;
+  text-align: center;
+
+  color: #655344;
+  font-size: 15px;
+}
+
+.cadastro a {
+  margin-left: 5px;
+
+  color: #e87900;
+  font-weight: 800;
+  text-decoration: none;
+
+  transition: 0.2s;
+}
+
+.cadastro a:hover {
+  color: #a95000;
+  text-decoration: underline;
+}
+
+
+/* =========================
+   SEGURANÇA
+========================= */
+
+.seguranca-login {
+  margin: 30px 0 0;
+
+  text-align: center;
+  color: #9a876f;
+
+  font-size: 12px;
+}
+
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+
+@media (max-width: 1000px) {
+
+  .texto-imagem {
+    padding: 40px;
+  }
+
+  .area-formulario {
+    padding: 25px;
+  }
+
+  .form-login {
+    padding: 35px 28px;
+  }
+
+  .mensagem-login h1 {
+    font-size: 42px;
+  }
+}
+
+
+@media (max-width: 750px) {
+
+  .tela-login {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .imagem {
+    width: 100%;
+    min-height: 350px;
+  }
+
+  .texto-imagem {
+    min-height: 350px;
+    padding: 30px;
+  }
+
+  .mensagem-login {
+    margin-top: 25px;
+  }
+
+  .mensagem-login h1 {
+    font-size: 38px;
+  }
+
+  .mensagem-login p {
+    font-size: 15px;
+    margin-top: 12px;
+  }
+
+  .texto-rodape {
+    display: none;
+  }
+
+  .area-formulario {
+    width: 100%;
+    min-height: auto;
+    padding: 30px 18px;
+  }
+
+  .form-login {
+    max-width: 500px;
+  }
+}
+
+
+@media (max-width: 420px) {
+
+  .texto-imagem {
+    padding: 25px;
+  }
+
+  .marca-login h2 {
+    font-size: 24px;
+  }
+
+  .mensagem-login h1 {
+    font-size: 34px;
+  }
+
+  .form-login {
+    padding: 30px 22px;
+  }
+
+  .form-login h1 {
+    font-size: 34px;
+  }
 }

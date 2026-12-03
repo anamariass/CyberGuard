@@ -1,12 +1,19 @@
+
 /* =========================
-   TELA PRINCIPAL
+   CONFIGURAÇÕES GERAIS
 ========================= */
+
+* {
+  box-sizing: border-box;
+}
 
 .dashboard {
   min-height: 100vh;
   width: 100%;
   display: flex;
-  background-color: #ffd89d;
+  background: linear-gradient(135deg, #fff4df, #ffd89d);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #713800;
 }
 
 
@@ -15,17 +22,18 @@
 ========================= */
 
 .menu-lateral {
-  width: 240px;
+  width: 245px;
+  min-width: 245px;
   min-height: 100vh;
 
-  background-color: #eeeeeb;
+  background: #eeeeeb;
 
-  padding: 35px 20px;
+  padding: 30px 18px;
 
   display: flex;
   flex-direction: column;
 
-  box-sizing: border-box;
+  box-shadow: 3px 0 15px rgba(0, 0, 0, 0.07);
 }
 
 
@@ -36,21 +44,25 @@
 .logo {
   display: flex;
   align-items: center;
+  justify-content: center;
 
   gap: 10px;
 
-  margin-bottom: 55px;
+  margin-bottom: 50px;
+  padding-bottom: 25px;
+
+  border-bottom: 1px solid #dedbd5;
 }
 
 .logo-icone {
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .logo h1 {
   margin: 0;
 
-  font-size: 27px;
-  font-weight: 700;
+  font-size: 25px;
+  font-weight: 800;
 
   color: #a95000;
 }
@@ -63,7 +75,6 @@
 .navegacao {
   display: flex;
   flex-direction: column;
-
   gap: 10px;
 }
 
@@ -78,20 +89,20 @@
   padding: 14px 16px;
 
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
 
   background: transparent;
 
   color: #333333;
 
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
 
   text-align: left;
 
   cursor: pointer;
 
-  box-sizing: border-box;
+  transition: 0.25s ease;
 }
 
 .item-menu span {
@@ -104,7 +115,7 @@
 }
 
 .item-menu.ativo {
-  background-color: #f2d6b5;
+  background: #f2d6b5;
 
   color: #713800;
 
@@ -114,9 +125,74 @@
 }
 
 .item-menu:hover {
-  background-color: #f5e5d2;
+  background: #f5e5d2;
 
-  color: #7a3d00;
+  color: #a95000;
+
+  transform: translateX(3px);
+}
+
+
+/* =========================
+   INFORMAÇÕES DO USUÁRIO
+========================= */
+
+.usuario-resumo {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-top: auto;
+  margin-bottom: 15px;
+
+  padding: 14px 8px;
+
+  border-top: 1px solid #dedbd5;
+}
+
+.avatar-usuario {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #ffe0a3;
+
+  color: #a95000;
+
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.usuario-resumo div:last-child {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.usuario-resumo strong {
+  color: #49301b;
+
+  font-size: 13px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario-resumo span {
+  margin-top: 4px;
+
+  color: #a16b37;
+
+  font-size: 11px;
 }
 
 
@@ -125,20 +201,29 @@
 ========================= */
 
 .item-menu.sair {
-  margin-top: auto;
+  margin-top: 0;
+
+  color: #a95000;
+}
+
+.item-menu.sair:hover {
+  background: #f8dfc5;
 }
 
 
 /* =========================
-   CONTEÚDO
+   CONTEÚDO PRINCIPAL
 ========================= */
 
 .conteudo {
   flex: 1;
+  min-width: 0;
 
-  padding: 45px 50px;
+  padding: 40px 45px;
 
-  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 90% 5%, rgba(255, 178, 79, 0.18), transparent 28%),
+    #fff7e9;
 }
 
 
@@ -146,24 +231,90 @@
    CABEÇALHO
 ========================= */
 
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 15px 10px;
+
+  margin-bottom: 30px;
+}
+
+.subtitulo {
+  margin: 0 0 12px;
+
+  color: #d86f00;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  letter-spacing: 2px;
+}
+
 .cabecalho h2 {
   margin: 0;
 
-  color: #222222;
+  color: #713800;
 
-  font-size: 38px;
-  font-weight: 700;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 800;
 
   line-height: 1.2;
 }
 
-.cabecalho p {
-  margin-top: 10px;
+.cabecalho p:not(.subtitulo) {
+  margin-top: 12px;
 
-  color: #4d321b;
+  color: #765638;
 
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 500;
+  line-height: 1.5;
+}
+
+.cabecalho-escudo {
+  width: 100px;
+  height: 100px;
+  min-width: 100px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 25px;
+
+  background: linear-gradient(145deg, #ffe5b5, #ffc66e);
+
+  font-size: 55px;
+
+  box-shadow: 0 8px 20px rgba(180, 103, 17, 0.12);
+}
+
+
+/* =========================
+   TÍTULO DA SEÇÃO
+========================= */
+
+.titulo-secao {
+  margin: 30px 10px 20px;
+}
+
+.titulo-secao h3 {
+  margin: 0;
+
+  color: #713800;
+
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.titulo-secao p {
+  margin: 7px 0 0;
+
+  color: #92704f;
+
+  font-size: 14px;
 }
 
 
@@ -172,34 +323,31 @@
 ========================= */
 
 .cards {
-  display: flex;
+  display: grid;
 
-  justify-content: center;
-  align-items: center;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
 
-  gap: 65px;
+  gap: 24px;
 
   width: 100%;
 
-  margin-top: 55px;
+  margin-top: 25px;
 }
 
 
 /* =========================
-   CARD DO MENU
+   CARD INDIVIDUAL
 ========================= */
 
 .menu-card {
-  width: 220px;
-  height: 390px;
+  min-height: 245px;
 
-  flex: 0 0 220px;
+  background: #ffffff;
 
-  background-color: #ffffff;
+  border: 1px solid #f2dfc8;
+  border-radius: 20px;
 
-  border-radius: 16px;
-
-  padding: 30px 22px;
+  padding: 28px 20px;
 
   display: flex;
   flex-direction: column;
@@ -209,14 +357,22 @@
 
   text-align: center;
 
-  box-sizing: border-box;
+  box-shadow: 0 5px 18px rgba(125, 75, 20, 0.09);
 
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transition: 0.3s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-7px);
+
+  box-shadow: 0 12px 25px rgba(125, 75, 20, 0.15);
+
+  border-color: #f2c58f;
 }
 
 
 /* =========================
-   ÍCONE DOS CARDS
+   ÍCONES DOS CARDS
 ========================= */
 
 .menu-card .icone-card {
@@ -224,100 +380,95 @@
   height: 72px;
 
   display: flex;
-
   align-items: center;
   justify-content: center;
 
   border-radius: 50%;
 
-  background-color: #ffe0a3;
+  background: linear-gradient(145deg, #ffe8bc, #ffd18a);
 
   color: #c45f00;
 
   font-size: 34px;
 
-  margin-bottom: 25px;
-
-  box-sizing: border-box;
+  margin-bottom: 20px;
 }
 
 
 /* =========================
-   TÍTULO DOS CARDS
+   TÍTULOS DOS CARDS
 ========================= */
 
 .menu-card h3 {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
 
-  color: #222222;
+  color: #713800;
 
-  font-size: 21px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 800;
 
   line-height: 1.3;
 }
 
 
 /* =========================
-   BOTÃO DOS CARDS
+   BOTÕES DOS CARDS
 ========================= */
 
 .menu-card button {
   border: none;
 
-  border-radius: 22px;
+  border-radius: 25px;
 
-  padding: 11px 23px;
+  padding: 12px 23px;
 
-  background-color: #d86f00;
+  background: linear-gradient(90deg, #e98722, #d86f00);
 
   color: white;
 
   cursor: pointer;
 
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 
   white-space: nowrap;
 
-  box-sizing: border-box;
+  transition: 0.25s ease;
 }
 
 .menu-card button:hover {
-  background-color: #a95000;
+  background: #a95000;
+
+  transform: scale(1.05);
+
+  box-shadow: 0 4px 10px rgba(169, 80, 0, 0.2);
 }
 
 
 /* =========================
-   RESPONSIVO
+   RESPONSIVIDADE
 ========================= */
 
 @media (max-width: 1100px) {
 
   .menu-lateral {
     width: 220px;
+    min-width: 220px;
   }
 
   .conteudo {
-    padding: 40px;
-  }
-
-  .cabecalho h2 {
-    font-size: 34px;
+    padding: 35px 25px;
   }
 
   .cards {
-    gap: 30px;
+    grid-template-columns: repeat(2, minmax(170px, 1fr));
+    gap: 18px;
   }
 
-  .menu-card {
-    width: 190px;
-    flex-basis: 190px;
-  }
 }
 
 
-@media (max-width: 850px) {
+@media (max-width: 750px) {
 
   .dashboard {
     flex-direction: column;
@@ -325,20 +476,66 @@
 
   .menu-lateral {
     width: 100%;
+    min-width: 0;
     min-height: auto;
+
+    padding: 18px;
+  }
+
+  .logo {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
   }
 
   .navegacao {
     flex-direction: row;
     flex-wrap: wrap;
+    gap: 7px;
   }
 
+  .item-menu {
+    width: auto;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .usuario-resumo {
+    margin-top: 18px;
+    margin-bottom: 5px;
+  }
+
+  .conteudo {
+    padding: 25px 18px;
+  }
+
+  .cabecalho-escudo {
+    display: none;
+  }
+
+  .cabecalho h2 {
+    font-size: 27px;
+  }
+
+}
+
+
+@media (max-width: 480px) {
+
   .cards {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
   .menu-card {
-    width: 220px;
-    flex-basis: 220px;
+    min-height: 220px;
   }
+
+  .navegacao {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .item-menu {
+    width: 100%;
+  }
+
 }

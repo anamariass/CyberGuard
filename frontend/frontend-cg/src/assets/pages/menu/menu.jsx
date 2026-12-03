@@ -11,12 +11,52 @@ function Menu({
   onUsuario,
   onMovimentacao
 }) {
-  // IDENTIFICAR O TIPO DE USUÁRIO
   const isAdmin = usuario?.tipo === "administrador";
+
+  const cards = [
+    {
+      titulo: "Criar estoque",
+      icone: "📦",
+      botao: "Criar agora",
+      acao: onEstoque
+    },
+    {
+      titulo: "Produtos",
+      icone: "🖥️",
+      botao: "Ver produtos",
+      acao: onProdutos
+    },
+    {
+      titulo: "Fornecedores",
+      icone: "🚛",
+      botao: "Ver fornecedores",
+      acao: onFornecedores
+    },
+    {
+      titulo: "Categorias",
+      icone: "📁",
+      botao: "Ver categorias",
+      acao: onCategoria
+    },
+    {
+      titulo: "Usuários",
+      icone: "👥",
+      botao: "Ver usuários",
+      acao: onUsuario,
+      admin: true
+    },
+    {
+      titulo: "Movimentações",
+      icone: "🔄",
+      botao: "Ver movimentações",
+      acao: onMovimentacao
+    }
+  ];
 
   return (
     <main className="dashboard">
 
+      {/* MENU LATERAL */}
       <aside className="menu-lateral">
 
         <div className="logo">
@@ -51,7 +91,6 @@ function Menu({
             Categorias
           </button>
 
-          {/* SOMENTE ADMINISTRADOR */}
           {isAdmin && (
             <button className="item-menu" onClick={onUsuario}>
               <span>👥</span>
@@ -66,71 +105,76 @@ function Menu({
 
         </nav>
 
+        {/* INFORMAÇÕES DO USUÁRIO E SAIR */}
+        <div className="usuario-resumo">
+          <div className="avatar-usuario">
+            {usuario?.nome?.charAt(0)?.toUpperCase() || "U"}
+          </div>
+
+          <div>
+            <strong>{usuario?.nome || "Usuário"}</strong>
+            <span>{isAdmin ? "Administrador" : "Funcionário"}</span>
+          </div>
+        </div>
+
         <button className="item-menu sair" onClick={onSair}>
           <span>⏻</span>
-          Sair
+          Sair da conta
         </button>
 
       </aside>
 
+      {/* CONTEÚDO PRINCIPAL */}
       <section className="conteudo">
 
-        <div className="cabecalho">
+        <header className="cabecalho">
 
-          <h2>
-            Olá, {usuario?.nome || "bem-vinda"}!
-          </h2>
+          <div>
+            <p className="subtitulo">PAINEL DE CONTROLE</p>
 
-          <p>
-            Seja bem-vindo(a) ao seu painel do CyberGuard.
-          </p>
+            <h2>
+              Olá, {usuario?.nome || "bem-vinda"}!
+            </h2>
 
-          <p>
-            Perfil: {isAdmin ? "Administrador" : "Funcionário"}
-          </p>
+            <p>
+              Seja bem-vindo(a) ao seu painel do CyberGuard.
+            </p>
 
+            <p>
+              Perfil: {isAdmin ? "Administrador" : " Funcionário"}
+            </p>
+          </div>
+
+         
+
+        </header>
+
+        {/* TÍTULO DOS CARDS */}
+        <div className="titulo-secao">
+          <h3>Acesso rápido</h3>
+          <p>Escolha uma opção para continuar.</p>
         </div>
 
+        {/* CARDS */}
         <div className="cards">
 
-          <div className="menu-card">
-            <div className="icone-card">+</div>
-            <h3>Criar estoque</h3>
-            <button onClick={onEstoque}>Criar agora</button>
-          </div>
+          {cards
+            .filter(card => !card.admin || isAdmin)
+            .map(card => (
+              <div className="menu-card" key={card.titulo}>
 
-          <div className="menu-card">
-            <div className="icone-card">▥</div>
-            <h3>Produtos</h3>
-            <button onClick={onProdutos}>Ver produtos</button>
-          </div>
+                <div className="icone-card">
+                  {card.icone}
+                </div>
 
-          <div className="menu-card">
-            <div className="icone-card">▣</div>
-            <h3>Fornecedores</h3>
-            <button onClick={onFornecedores}>Ver fornecedores</button>
-          </div>
+                <h3>{card.titulo}</h3>
 
-          <div className="menu-card">
-            <div className="icone-card">📁</div>
-            <h3>Categorias</h3>
-            <button onClick={onCategoria}>Ver categorias</button>
-          </div>
+                <button onClick={card.acao}>
+                  {card.botao}
+                </button>
 
-          {/* CARD DE USUÁRIOS SOMENTE PARA ADMINISTRADOR */}
-          {isAdmin && (
-            <div className="menu-card">
-              <div className="icone-card">👥</div>
-              <h3>Usuários</h3>
-              <button onClick={onUsuario}>Ver usuários</button>
-            </div>
-          )}
-
-          <div className="menu-card">
-            <div className="icone-card">🔄</div>
-            <h3>Movimentações</h3>
-            <button onClick={onMovimentacao}>Ver movimentações</button>
-          </div>
+              </div>
+            ))}
 
         </div>
 
