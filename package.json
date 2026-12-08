@@ -16,5 +16,8 @@
   "bugs": {
     "url": "https://github.com/anamariass/CyberGuard/issues"
   },
-  "homepage": "https://github.com/anamariass/CyberGuard#readme"
+  "homepage": "https://github.com/anamariass/CyberGuard#readme",
+  "dependencies": {
+    "vite": "^8.4.2"
+  }
 }
