@@ -23,12 +23,6 @@ function Telainicial({ onEntrar, onCadastro }) {
 
       const dados = resposta.data;
 
-      localStorage.setItem("token", dados.token);
-      localStorage.setItem(
-        "usuario",
-        JSON.stringify(dados.usuario)
-      );
-
       onEntrar(dados.usuario);
 
     } catch (error) {

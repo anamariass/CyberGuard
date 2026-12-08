@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "./api";
 
 import Telainicial from "./assets/pages/telainicial/telainicial";
 import Cadastro from "./assets/pages/cadastro/cadastro";
@@ -14,9 +15,31 @@ import Movimentacao from "./assets/pages/movimentacao/movimentacao";
 function App() {
   const [pagina, setPagina] = useState("login");
   const [usuarioLogado, setUsuarioLogado] = useState(null);
+  const [carregando, setCarregando] = useState(true);
 
   // VERIFICAR SE É ADMINISTRADOR
   const isAdmin = usuarioLogado?.tipo === "administrador";
+
+  // RECUPERAR USUÁRIO DA SESSÃO
+  useEffect(() => {
+    async function verificarSessao() {
+      try {
+        const resposta = await api.get("/usuario/me");
+
+        setUsuarioLogado(resposta.data.usuario);
+        setPagina("menu");
+
+      } catch (erro) {
+        setUsuarioLogado(null);
+        setPagina("login");
+
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    verificarSessao();
+  }, []);
 
   // ENTRAR NO SISTEMA
   function handleEntrar(usuario) {
@@ -25,17 +48,28 @@ function App() {
   }
 
   // SAIR DA CONTA
-  function handleSair() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
+  async function handleSair() {
+    try {
+      await api.post("/usuario/logout");
 
-    setUsuarioLogado(null);
-    setPagina("login");
+      setUsuarioLogado(null);
+      setPagina("login");
+
+    } catch (erro) {
+      console.error("Erro ao sair:", erro);
+
+      alert("Não foi possível encerrar a sessão.");
+    }
   }
 
   // VOLTAR AO MENU
   function handleVoltar() {
     setPagina("menu");
+  }
+
+  // AGUARDAR VERIFICAÇÃO DA SESSÃO
+  if (carregando) {
+    return <p>Verificando sessão...</p>;
   }
 
   return (
@@ -93,7 +127,9 @@ function App() {
         ) : (
           <div>
             <h2>Acesso negado!</h2>
-            <p>Somente administradores podem gerenciar usuários.</p>
+            <p>
+              Somente administradores podem gerenciar usuários.
+            </p>
             <button onClick={handleVoltar}>
               Voltar ao menu
             </button>
