@@ -17,7 +17,6 @@ function App() {
   const [usuarioLogado, setUsuarioLogado] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
-  // VERIFICAR SE É ADMINISTRADOR
   const isAdmin = usuarioLogado?.tipo === "administrador";
 
   // RECUPERAR USUÁRIO DA SESSÃO
@@ -25,12 +24,15 @@ function App() {
     async function verificarSessao() {
       try {
         const resposta = await api.get("/usuario/me");
+        const usuario = resposta.data.usuario;
 
-        setUsuarioLogado(resposta.data.usuario);
+        setUsuarioLogado(usuario);
+        localStorage.setItem("usuario", JSON.stringify(usuario));
         setPagina("menu");
 
       } catch (erro) {
         setUsuarioLogado(null);
+        localStorage.removeItem("usuario");
         setPagina("login");
 
       } finally {
@@ -44,6 +46,7 @@ function App() {
   // ENTRAR NO SISTEMA
   function handleEntrar(usuario) {
     setUsuarioLogado(usuario);
+    localStorage.setItem("usuario", JSON.stringify(usuario));
     setPagina("menu");
   }
 
@@ -53,11 +56,11 @@ function App() {
       await api.post("/usuario/logout");
 
       setUsuarioLogado(null);
+      localStorage.removeItem("usuario");
       setPagina("login");
 
     } catch (erro) {
       console.error("Erro ao sair:", erro);
-
       alert("Não foi possível encerrar a sessão.");
     }
   }
@@ -67,7 +70,6 @@ function App() {
     setPagina("menu");
   }
 
-  // AGUARDAR VERIFICAÇÃO DA SESSÃO
   if (carregando) {
     return <p>Verificando sessão...</p>;
   }
@@ -125,12 +127,13 @@ function App() {
         isAdmin ? (
           <Usuario onVoltar={handleVoltar} />
         ) : (
-          <div>
+          <div className="container mt-4">
             <h2>Acesso negado!</h2>
-            <p>
-              Somente administradores podem gerenciar usuários.
-            </p>
-            <button onClick={handleVoltar}>
+            <p>Somente administradores podem gerenciar usuários.</p>
+            <button
+              className="btn btn-primary"
+              onClick={handleVoltar}
+            >
               Voltar ao menu
             </button>
           </div>

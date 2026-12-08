@@ -1,244 +1,144 @@
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-}
-
 .container {
-    min-height: 100vh;
-    padding: 30px 20px;
-    background: #f3d2a0;
     display: flex;
-    flex-direction: column;
     align-items: center;
-}
-
-.fornecedor-voltar {
-    align-self: flex-start;
-    padding: 10px 18px;
-    margin-bottom: 20px;
-    background: #8a3f00;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.fornecedor-voltar:hover {
-    background: #642d00;
-}
-
-.fornecedor-voltar:focus {
-    outline: 3px solid #174ea6;
-}
-
-form {
-    width: 440px;
-    max-width: 100%;
-    padding: 25px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 3px 10px #0003;
-    display: flex;
     flex-direction: column;
-    gap: 15px;
+    padding-top: 100px;
 }
 
 h1 {
-    margin: -25px -25px 10px;
-    padding: 15px;
-    background: #f5ad24;
-    color: #222;
+    color: #F59E0B;
+    font-size: 32px;
     text-align: center;
-    font-size: 30px;
-    border-radius: 10px 10px 0 0;
 }
 
-.descricao-formulario {
-    margin: 0 0 10px;
-    color: #444;
-    text-align: center;
-    text-shadow: 0 3px 8px rgba(0,0,0,.15);
+img {
+    width: 25px;
+    height: 25px;
 }
 
-.campo {
+form {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 20px;
+    padding: 30px;
+    border-radius: 12px;
+    background-color: #FFF4E8;
+    max-width: 50%;
+    width: 400%;
+    margin-bottom: 20px;
+    border: 1px solid #F2D5AE;
 }
 
-.campo label {
-    color: #663800;
-    font-weight: bold;
-}
-
-.campo input {
-    width: 100%;
-    height: 42px;
-    padding: 8px;
-    border: 3px solid #a64f00;
-    border-radius: 6px;
-    font-size: 16px;
-    color: #222;
-    background: white;
-}
-
-.campo input::placeholder {
-    color: #666;
-}
-
-.campo input:focus {
-    outline: 3px solid #174ea6;
-    border-color: #174ea6;
-}
-
-.texto-ajuda {
-    color: #444;
-    font-size: 13px;
-}
-
-.botao-submit {
-    width: 100%;
-    height: 45px;
-    background: #f59f00;
+form button {
+    border-radius: 8px;
+    background-color: #F59E0B;
     color: white;
+    height: 45px;
     border: none;
-    border-radius: 7px;
-    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
 }
 
-.botao-submit:hover {
-    background: #d98200;
+form button:hover {
+    background-color: #D97706;
 }
 
-.botao-submit:focus {
-    outline: 3px solid #174ea6;
-}
-
-/* --- LISTA E CARDS DE FORNECEDORES CORRIGIDOS --- */
-
-.lista-fornecedores {
-    width: 900px;
-    max-width: 100%;
-}
-
-h2 {
-    color: #633900;
-    font-size: 24px;
-}
-
-.nenhum-fornecedor {
-    padding: 20px;
-    background: white;
-    color: #444;
-    text-align: center;
+form input {
+    border: 1px solid #E7D7C6;
     border-radius: 8px;
-    box-shadow: 0 3px 8px #0002;
+    background-color: #FFFFFF;
+    color: #3D2C1E;
+    font-size: 15px;
+    padding: 12px 20px;
+    outline: none;
+}
+
+form input:focus {
+    border-color: #F59E0B;
+    box-shadow: 0 0 5px rgba(245, 158, 11, 0.4);
 }
 
 .card {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr) auto;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 15px;
+    background-color: #FFF4E8;
+    border: 1px solid #F2D5AE;
+    border-radius: 10px;
     padding: 20px;
-    margin: 15px 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 3px 8px #0002;
-    word-break: break-word;
+    margin-top: 15px;
+    width: 50%;
+    box-sizing: border-box;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.card div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 25px;
+    width: 100%;
 }
 
 .card p {
+    display: flex;
+    flex-direction: column;
     margin: 0;
-    color: #663800;
+    color: #3D2C1E;
+    font-size: 15px;
     font-weight: bold;
 }
 
 .card span {
-    color: #222;
+    margin-top: 5px;
+    color: #555;
     font-weight: normal;
-    display: block;
-    margin-top: 4px;
-}
-
-.acoes {
-    display: flex;
-    gap: 8px;
 }
 
 .card button {
-    width: 42px;
-    height: 42px;
+    background: transparent;
     border: none;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     cursor: pointer;
-    transition: .3s;
-    box-shadow: 0 5px 12px rgba(0,0,0,.15);
-}
-
-.card button:focus {
-    outline: 3px solid #174ea6;
+    margin-left: 20px;
 }
 
 .card button img {
-    width: 20px;
-    height: 20px;
+    width: 28px;
 }
 
-.editar {
-    background: #f5ad24;
+.card button:hover {
+    opacity: 0.8;
 }
 
-.editar:hover {
-    background: #d99100;
+.atualizar-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    margin-left: 20px;
+}
+form {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.excluir {
-    background: #f3c4b2;
+  .estoque-voltar {
+    align-self: flex-start;
+    margin-bottom: 20px;
+
+    border: none;
+    border-radius: 10px;
+
+    padding: 12px 20px;
+
+    background-color: #eba86d;
+    color: rgb(41, 34, 23);
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
 }
 
-.excluir:hover {
-    background: #df9478;
-}
-
-/* --- ADAPTAÇÃO MOBILE --- */
-
-@media (max-width: 768px) {
-    .container {
-        padding: 20px 12px;
-    }
-
-    form {
-        width: 100%;
-        padding: 20px;
-    }
-
-    h1 {
-        margin: -20px -20px 10px;
-        font-size: 25px;
-    }
-
-    .lista-fornecedores {
-        width: 100%;
-    }
-
-    .card {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .acoes {
-        align-self: flex-end;
-        margin-top: 10px;
-    }
+.estoque-voltar:hover {
+    background-color: #f0b478;
 }

@@ -1,366 +1,380 @@
-import { useEffect, useRef, useState } from 'react'
+
+import { useState, useEffect } from "react";
 import api from "../../../api";
-import './fornecedor.css'
 
-const Lixeira = "/lixeiraFornecedor.png"
-const Editar = "/editarFornecedor.png"
+function Estoque({ onVoltar }) {
+  const [estoque, setEstoque] = useState([]);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
-function Fornecedor({ onVoltar }) {
+  const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+  const isAdmin = usuario?.tipo === "administrador";
 
-  const [users, setUsers] = useState([])
-  const [editId, setEditId] = useState(null)
+  const [formulario, setFormulario] = useState({
+    id: "",
+    nome: "",
+    categoria: "",
+    quantidade: "",
+    preco_unitario: ""
+  });
 
-  const inputName = useRef(null)
-  const inputCnpj = useRef(null)
-  const inputTelefone = useRef(null)
-  const inputEmail = useRef(null)
-  const inputEndereco = useRef(null)
-
-  async function getUsers() {
+  async function carregarEstoque() {
     try {
-      const usersFromCrud = await api.get('/fornecedor/listar')
-      setUsers(usersFromCrud.data)
+      setErro("");
+      const resposta = await api.get("/estoque/listar");
+      setEstoque(Array.isArray(resposta.data) ? resposta.data : []);
     } catch (erro) {
-      console.error('Erro ao buscar fornecedores:', erro)
-    }
-  }
-
-  function limparFormulario() {
-
-    inputName.current.value = ''
-    inputCnpj.current.value = ''
-    inputTelefone.current.value = ''
-    inputEmail.current.value = ''
-    inputEndereco.current.value = ''
-
-    setEditId(null)
-  }
-
-  function editUser(user) {
-
-    inputName.current.value = user.nome || ''
-    inputCnpj.current.value = user.cnpj || ''
-    inputTelefone.current.value = user.telefone || ''
-    inputEmail.current.value = user.email || ''
-    inputEndereco.current.value = user.endereco || ''
-
-    setEditId(user.id)
-
-    inputName.current.focus()
-  }
-
-  async function createUsers(event) {
-
-    event.preventDefault()
-
-    const fornecedor = {
-      nome: inputName.current.value.trim(),
-      cnpj: inputCnpj.current.value.trim(),
-      telefone: inputTelefone.current.value.trim(),
-      email: inputEmail.current.value.trim(),
-      endereco: inputEndereco.current.value.trim()
-    }
-
-    try {
-
-      if (editId !== null) {
-
-        await api.put(
-          `/fornecedor/atualizar/${editId}`,
-          fornecedor
-        )
-
-      } else {
-
-        await api.post(
-          '/fornecedor/cadastrar',
-          fornecedor
-        )
-
-      }
-
-      await getUsers()
-
-      limparFormulario()
-
-      inputName.current.focus()
-
-    } catch (erro) {
-
-      console.error(
-        'Erro ao salvar fornecedor:',
-        erro
-      )
-
-    }
-  }
-
-  async function deleteUsers(id, nome) {
-
-    const confirmou = window.confirm(
-      `Deseja realmente excluir o fornecedor ${nome}?`
-    )
-
-    if (!confirmou) {
-      return
-    }
-
-    try {
-
-      await api.delete(
-        `/fornecedor/excluir/${id}`
-      )
-
-      await getUsers()
-
-    } catch (erro) {
-
-      console.error(
-        'Erro ao excluir fornecedor:',
-        erro
-      )
-
+      console.error("Erro ao carregar estoque:", erro);
+      setErro(
+        erro.response?.data?.mensagem ||
+        "Não foi possível carregar o estoque."
+      );
+    } finally {
+      setCarregando(false);
     }
   }
 
   useEffect(() => {
-    getUsers()
-  }, [])
+    carregarEstoque();
+  }, []);
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    setFormulario({
+      ...formulario,
+      [name]: value
+    });
+  }
+
+  function limparFormulario() {
+    setFormulario({
+      id: "",
+      nome: "",
+      categoria: "",
+      quantidade: "",
+      preco_unitario: ""
+    });
+
+    setEditando(false);
+  }
+
+  function abrirCadastro() {
+    limparFormulario();
+    setMostrarFormulario(true);
+  }
+
+  function editarProduto(produto) {
+    setFormulario({
+      id: produto.id,
+      nome: produto.nome || "",
+      categoria: produto.categoria || "",
+      quantidade: produto.quantidade ?? "",
+      preco_unitario: produto.preco_unitario ?? ""
+    });
+
+    setEditando(true);
+    setMostrarFormulario(true);
+  }
+
+  async function salvarProduto(e) {
+    e.preventDefault();
+
+    try {
+      const dados = {
+        nome: formulario.nome,
+        categoria: formulario.categoria,
+        quantidade: Number(formulario.quantidade),
+        preco_unitario: Number(formulario.preco_unitario)
+      };
+
+      if (editando) {
+        await api.put(
+          `/estoque/atualizar/${formulario.id}`,
+          dados
+        );
+
+        alert("Produto atualizado com sucesso!");
+      } else {
+        await api.post("/estoque/cadastrar", {
+          id: Number(formulario.id),
+          ...dados
+        });
+
+        alert("Produto cadastrado com sucesso!");
+      }
+
+      limparFormulario();
+      setMostrarFormulario(false);
+      await carregarEstoque();
+
+    } catch (erro) {
+      console.error("Erro ao salvar produto:", erro);
+
+      alert(
+        erro.response?.data?.mensagem ||
+        "Não foi possível salvar o produto."
+      );
+    }
+  }
+
+  async function excluirProduto(id) {
+    if (!isAdmin) return;
+
+    const confirmar = window.confirm(
+      "Deseja realmente excluir este produto?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+      await api.delete(`/estoque/excluir/${id}`);
+
+      alert("Produto excluído com sucesso!");
+      await carregarEstoque();
+
+    } catch (erro) {
+      console.error("Erro ao excluir produto:", erro);
+
+      alert(
+        erro.response?.data?.mensagem ||
+        "Não foi possível excluir o produto."
+      );
+    }
+  }
 
   return (
+    <main className="container py-4">
 
-    <main className="container">
-
-      <button
-        type="button"
-        className="fornecedor-voltar"
-        onClick={onVoltar}
-      >
-
-        <span aria-hidden="true">←</span>
-
-        <span>Voltar ao menu</span>
-
-      </button>
-
-      <form
-        onSubmit={createUsers}
-        aria-labelledby="titulo-fornecedor"
-      >
-
-        <h1 id="titulo-fornecedor">
-          Cadastro de Fornecedores
-        </h1>
-
-        <div className="campo">
-
-          <label htmlFor="nome">
-            Nome
-          </label>
-
-          <input
-            id="nome"
-            name="nome"
-            type="text"
-            ref={inputName}
-            placeholder="Digite o nome do fornecedor"
-            autoComplete="organization"
-            required
-          />
-
-        </div>
-
-        <div className="campo">
-
-          <label htmlFor="cnpj">
-            CNPJ
-          </label>
-
-          <input
-            id="cnpj"
-            name="cnpj"
-            type="text"
-            ref={inputCnpj}
-            placeholder="Digite o CNPJ"
-            inputMode="numeric"
-            required
-          />
-
-        </div>
-
-        <div className="campo">
-
-          <label htmlFor="telefone">
-            Telefone
-          </label>
-
-          <input
-            id="telefone"
-            name="telefone"
-            type="tel"
-            ref={inputTelefone}
-            placeholder="Digite o telefone"
-            autoComplete="tel"
-            inputMode="tel"
-            required
-          />
-
-        </div>
-
-        <div className="campo">
-
-          <label htmlFor="email">
-            E-mail
-          </label>
-
-          <input
-            id="email"
-            name="email"
-            type="email"
-            ref={inputEmail}
-            placeholder="Digite o e-mail"
-            autoComplete="email"
-            required
-          />
-
-        </div>
-
-        <div className="campo">
-
-          <label htmlFor="endereco">
-            Endereço
-          </label>
-
-          <input
-            id="endereco"
-            name="endereco"
-            type="text"
-            ref={inputEndereco}
-            placeholder="Digite o endereço"
-            autoComplete="street-address"
-            required
-          />
-
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <h1 className="fw-bold mb-1">Controle de Estoque</h1>
+          <p className="text-muted mb-0">
+            Consulte e gerencie os produtos cadastrados.
+          </p>
         </div>
 
         <button
-          type="submit"
-          className="botao-submit"
+          type="button"
+          className="btn btn-outline-secondary"
+          onClick={onVoltar}
         >
-
-          {editId !== null
-            ? 'Salvar alterações'
-            : 'Cadastrar fornecedor'}
-
+          ← Voltar ao menu
         </button>
+      </div>
 
-      </form>
+      <div className="card shadow-sm border-0 mb-4">
+        <div className="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h2 className="h5 fw-bold mb-1">Gerenciamento de estoque</h2>
+            <p className="text-muted mb-0">
+              Cadastre e acompanhe os produtos.
+            </p>
+          </div>
 
-      <section
-        className="lista-fornecedores"
-        aria-labelledby="titulo-lista"
-      >
-
-        <h2 id="titulo-lista">
-          Fornecedores cadastrados
-        </h2>
-
-        {users.length === 0 ? (
-
-          <p className="nenhum-fornecedor">
-            Nenhum fornecedor cadastrado.
-          </p>
-
-        ) : (
-
-          users.map(user => (
-
-            <article
-              key={user.id}
-              className="card"
+          {!mostrarFormulario && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={abrirCadastro}
             >
+              + Cadastrar produto
+            </button>
+          )}
+        </div>
+      </div>
 
-              <div className="dados-fornecedor">
+      {mostrarFormulario && (
+        <div className="card shadow-sm border-0 mb-4">
+          <div className="card-body">
+            <h2 className="h5 fw-bold mb-4">
+              {editando ? "Editar produto" : "Cadastrar produto"}
+            </h2>
 
-                <p>
-                  <strong>Nome:</strong>
-                  <span>{user.nome}</span>
-                </p>
+            <form onSubmit={salvarProduto}>
+              <div className="row g-3">
 
-                <p>
-                  <strong>CNPJ:</strong>
-                  <span>{user.cnpj}</span>
-                </p>
+                <div className="col-md-2">
+                  <label className="form-label">ID</label>
+                  <input
+                    type="number"
+                    name="id"
+                    className="form-control"
+                    value={formulario.id}
+                    onChange={handleChange}
+                    disabled={editando}
+                    required
+                  />
+                </div>
 
-                <p>
-                  <strong>Telefone:</strong>
-                  <span>{user.telefone}</span>
-                </p>
+                <div className="col-md-5">
+                  <label className="form-label">Nome do produto</label>
+                  <input
+                    type="text"
+                    name="nome"
+                    className="form-control"
+                    value={formulario.nome}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
-                <p>
-                  <strong>E-mail:</strong>
-                  <span>{user.email}</span>
-                </p>
+                <div className="col-md-5">
+                  <label className="form-label">Categoria</label>
+                  <input
+                    type="text"
+                    name="categoria"
+                    className="form-control"
+                    value={formulario.categoria}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
-                <p>
-                  <strong>Endereço:</strong>
-                  <span>{user.endereco}</span>
-                </p>
+                <div className="col-md-6">
+                  <label className="form-label">Quantidade</label>
+                  <input
+                    type="number"
+                    min="0"
+                    name="quantidade"
+                    className="form-control"
+                    value={formulario.quantidade}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">Preço unitário (R$)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    name="preco_unitario"
+                    className="form-control"
+                    value={formulario.preco_unitario}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
               </div>
 
-              <div
-                className="acoes"
-                aria-label={`Ações para ${user.nome}`}
-              >
-
-                <button
-                  type="button"
-                  className="editar"
-                  onClick={() => editUser(user)}
-                  aria-label={`Editar fornecedor ${user.nome}`}
-                  title={`Editar fornecedor ${user.nome}`}
-                >
-
-                  <img
-                    src={Editar}
-                    alt=""
-                    aria-hidden="true"
-                  />
-
+              <div className="d-flex gap-2 mt-4">
+                <button type="submit" className="btn btn-primary">
+                  {editando ? "Salvar alterações" : "Cadastrar produto"}
                 </button>
 
                 <button
                   type="button"
-                  className="excluir"
-                  onClick={() =>
-                    deleteUsers(user.id, user.nome)
-                  }
-                  aria-label={`Excluir fornecedor ${user.nome}`}
-                  title={`Excluir fornecedor ${user.nome}`}
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    limparFormulario();
+                    setMostrarFormulario(false);
+                  }}
                 >
-
-                  <img
-                    src={Lixeira}
-                    alt=""
-                    aria-hidden="true"
-                  />
-
+                  Cancelar
                 </button>
-
               </div>
+            </form>
+          </div>
+        </div>
+      )}
 
-            </article>
+      {erro && (
+        <div className="alert alert-danger">
+          {erro}
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger ms-3"
+            onClick={carregarEstoque}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
 
-          ))
+      <section>
+        <h2 className="h4 fw-bold mb-3">Produtos em estoque</h2>
 
+        {carregando ? (
+          <div className="text-center py-4">
+            <div className="spinner-border text-primary" role="status" />
+            <p className="text-muted mt-2">Carregando estoque...</p>
+          </div>
+        ) : estoque.length === 0 ? (
+          <div className="card shadow-sm border-0">
+            <div className="card-body text-center py-5">
+              <h5>Nenhum produto encontrado</h5>
+              <p className="text-muted mb-0">
+                Ainda não existem produtos cadastrados no estoque.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="row g-3">
+            {estoque.map((produto) => (
+              <div className="col-12 col-md-6 col-xl-4" key={produto.id}>
+                <div className="card h-100 shadow-sm border-0">
+                  <div className="card-body">
+                    <h3 className="h5 fw-bold mb-3">
+                      {produto.nome}
+                    </h3>
+
+                    <p className="mb-2">
+                      <strong>ID:</strong> {produto.id}
+                    </p>
+
+                    <p className="mb-2">
+                      <strong>Categoria:</strong> {produto.categoria}
+                    </p>
+
+                    <p className="mb-2">
+                      <strong>Quantidade:</strong> {produto.quantidade}
+                    </p>
+
+                    <p className="mb-0">
+                      <strong>Preço unitário:</strong>{" "}
+                      {Number(produto.preco_unitario).toLocaleString(
+                        "pt-BR",
+                        {
+                          style: "currency",
+                          currency: "BRL"
+                        }
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="card-footer bg-white d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-sm flex-fill"
+                      onClick={() => editarProduto(produto)}
+                    >
+                      Editar
+                    </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm flex-fill"
+                        onClick={() => excluirProduto(produto.id)}
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
-
       </section>
 
     </main>
-
-  )
+  );
 }
 
-export default Fornecedor
+export default Estoque;

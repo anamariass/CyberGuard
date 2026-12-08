@@ -1,8 +1,4 @@
 
-/* =========================
-   CONFIGURAÇÕES GERAIS
-========================= */
-
 * {
   box-sizing: border-box;
 }
@@ -15,11 +11,6 @@
   font-family: "Segoe UI", Arial, sans-serif;
   color: #713800;
 }
-
-
-/* =========================
-   MENU LATERAL
-========================= */
 
 .menu-lateral {
   width: 245px;
@@ -35,11 +26,6 @@
 
   box-shadow: 3px 0 15px rgba(0, 0, 0, 0.07);
 }
-
-
-/* =========================
-   LOGO
-========================= */
 
 .logo {
   display: flex;
@@ -66,11 +52,6 @@
 
   color: #a95000;
 }
-
-
-/* =========================
-   NAVEGAÇÃO
-========================= */
 
 .navegacao {
   display: flex;
@@ -132,11 +113,6 @@
   transform: translateX(3px);
 }
 
-
-/* =========================
-   INFORMAÇÕES DO USUÁRIO
-========================= */
-
 .usuario-resumo {
   display: flex;
   align-items: center;
@@ -196,10 +172,6 @@
 }
 
 
-/* =========================
-   BOTÃO SAIR
-========================= */
-
 .item-menu.sair {
   margin-top: 0;
 
@@ -210,10 +182,6 @@
   background: #f8dfc5;
 }
 
-
-/* =========================
-   CONTEÚDO PRINCIPAL
-========================= */
 
 .conteudo {
   flex: 1;
@@ -226,10 +194,6 @@
     #fff7e9;
 }
 
-
-/* =========================
-   CABEÇALHO
-========================= */
 
 .cabecalho {
   display: flex;
@@ -292,9 +256,6 @@
 }
 
 
-/* =========================
-   TÍTULO DA SEÇÃO
-========================= */
 
 .titulo-secao {
   margin: 30px 10px 20px;
@@ -318,10 +279,6 @@
 }
 
 
-/* =========================
-   CARDS
-========================= */
-
 .cards {
   display: grid;
 
@@ -333,11 +290,6 @@
 
   margin-top: 25px;
 }
-
-
-/* =========================
-   CARD INDIVIDUAL
-========================= */
 
 .menu-card {
   min-height: 245px;
@@ -371,10 +323,6 @@
 }
 
 
-/* =========================
-   ÍCONES DOS CARDS
-========================= */
-
 .menu-card .icone-card {
   width: 72px;
   height: 72px;
@@ -395,10 +343,6 @@
 }
 
 
-/* =========================
-   TÍTULOS DOS CARDS
-========================= */
-
 .menu-card h3 {
   margin: 0 0 20px;
 
@@ -410,10 +354,6 @@
   line-height: 1.3;
 }
 
-
-/* =========================
-   BOTÕES DOS CARDS
-========================= */
 
 .menu-card button {
   border: none;
@@ -445,10 +385,6 @@
 }
 
 
-/* =========================
-   RESPONSIVIDADE
-========================= */
-
 @media (max-width: 1100px) {
 
   .menu-lateral {
@@ -466,7 +402,6 @@
   }
 
 }
-
 
 @media (max-width: 750px) {
 

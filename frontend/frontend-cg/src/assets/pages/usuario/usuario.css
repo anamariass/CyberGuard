@@ -1,68 +1,21 @@
-
 .usuario-container {
   min-height: 100vh;
-  padding: 35px;
-  background: #f4d8b1;
-  font-family: Arial, sans-serif;
-  box-sizing: border-box;
 }
 
-.usuario-container form {
-  width: 400px;
-  max-width: 100%;
-  margin: 25px auto;
-  padding: 25px;
-  background: white;
+.usuario-container .card {
+  border: none;
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(100, 65, 25, 0.15);
-  box-sizing: border-box;
 }
 
-.usuario-container h1 {
-  background: #ffc04f;
-  color: #49391f;
-  text-align: center;
-  padding: 12px;
-  font-size: 25px;
-  border-radius: 8px;
+.usuario-container .card-footer {
+  border-top: 1px solid #eee;
 }
 
-.usuario-container h2 {
-  color: #65451e;
-}
-
-.usuario-container input,
-.usuario-container select {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  margin: 15px 0;
-  border: 2px solid #a36d2c;
-  border-radius: 7px;
-  box-sizing: border-box;
+.usuario-container .form-control,
+.usuario-container .form-select {
+  padding: 10px 12px;
 }
 
 .usuario-container button {
-  padding: 11px 16px;
-  margin: 5px;
-  background: #a47d32;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.usuario-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-  max-width: 650px;
-  margin: 15px auto;
-  padding: 18px;
-  background: white;
-  border-radius: 9px;
-  box-shadow: 0 3px 8px rgba(100, 65, 25, 0.10);
+  font-weight: 500;
 }

@@ -1,201 +1,389 @@
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import api from "../../../api";
-import "./estoque.css";
-
-const Trash = "/foto-lixeiraEstoque.jpg";
-const Trashpng = "/lapisEstoque.png";
 
 function Estoque({ onVoltar }) {
-  const [users, setUsers] = useState([]);
+  const [estoque, setEstoque] = useState([]);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
   const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
   const isAdmin = usuario?.tipo === "administrador";
 
-  const inputId = useRef();
-  const inputNome = useRef();
-  const inputCategoria = useRef();
-  const inputQuantidade = useRef();
-  const inputPrecoUnitario = useRef();
+  const [formulario, setFormulario] = useState({
+    id: "",
+    nome: "",
+    categoria: "",
+    quantidade: "",
+    preco_unitario: ""
+  });
 
-  async function getUsers() {
+  // CARREGAR ESTOQUE
+  async function carregarEstoque() {
     try {
-      const usersFromApi = await api.get("estoque/listar");
-      setUsers(usersFromApi.data);
+      setErro("");
+      const resposta = await api.get("/estoque/listar");
+      setEstoque(Array.isArray(resposta.data) ? resposta.data : []);
     } catch (erro) {
-      console.error("Erro ao buscar estoque:", erro);
-      alert("Não foi possível carregar o estoque.");
+      console.error("Erro ao carregar estoque:", erro);
+      setErro(
+        erro.response?.data?.mensagem ||
+        "Não foi possível carregar o estoque."
+      );
+    } finally {
+      setCarregando(false);
     }
   }
 
-  async function createUsers() {
-    if (!isAdmin) return;
+  useEffect(() => {
+    carregarEstoque();
+  }, []);
+
+  // ALTERAR CAMPOS
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    setFormulario({
+      ...formulario,
+      [name]: value
+    });
+  }
+
+  // LIMPAR FORMULÁRIO
+  function limparFormulario() {
+    setFormulario({
+      id: "",
+      nome: "",
+      categoria: "",
+      quantidade: "",
+      preco_unitario: ""
+    });
+
+    setEditando(false);
+  }
+
+  // ABRIR CADASTRO
+  function abrirCadastro() {
+    limparFormulario();
+    setMostrarFormulario(true);
+  }
+
+  // EDITAR PRODUTO
+  function editarProduto(produto) {
+    setFormulario({
+      id: produto.id,
+      nome: produto.nome,
+      categoria: produto.categoria,
+      quantidade: produto.quantidade,
+      preco_unitario: produto.preco_unitario
+    });
+
+    setEditando(true);
+    setMostrarFormulario(true);
+  }
+
+  // CADASTRAR OU ATUALIZAR
+  async function salvarProduto(e) {
+    e.preventDefault();
 
     try {
-      await api.post("estoque/cadastrar", {
-        id: inputId.current.value,
-        nome: inputNome.current.value,
-        categoria: inputCategoria.current.value,
-        quantidade: inputQuantidade.current.value,
-        preco_unitario: inputPrecoUnitario.current.value
-      });
+      const dados = {
+        nome: formulario.nome,
+        categoria: formulario.categoria,
+        quantidade: Number(formulario.quantidade),
+        preco_unitario: Number(formulario.preco_unitario)
+      };
 
-      alert("Produto cadastrado com sucesso!");
-      getUsers();
+      if (editando) {
+        await api.put(
+          `/estoque/atualizar/${formulario.id}`,
+          dados
+        );
+
+        alert("Produto atualizado com sucesso!");
+      } else {
+        await api.post("/estoque/cadastrar", {
+          id: Number(formulario.id),
+          ...dados
+        });
+
+        alert("Produto cadastrado com sucesso!");
+      }
+
+      limparFormulario();
+      setMostrarFormulario(false);
+      await carregarEstoque();
+
     } catch (erro) {
-      alert(erro.response?.data?.mensagem || "Erro ao cadastrar produto.");
+      console.error("Erro ao salvar produto:", erro);
+
+      alert(
+        erro.response?.data?.mensagem ||
+        "Não foi possível salvar o produto."
+      );
     }
   }
 
-  async function deleteUsers(id) {
+  // EXCLUIR PRODUTO
+  async function excluirProduto(id) {
     if (!isAdmin) return;
 
-    const confirmar = window.confirm("Deseja realmente excluir este produto?");
+    const confirmar = window.confirm(
+      "Deseja realmente excluir este produto?"
+    );
 
     if (!confirmar) return;
 
     try {
-      await api.delete(`estoque/excluir/${id}`);
+      await api.delete(`/estoque/excluir/${id}`);
 
       alert("Produto excluído com sucesso!");
-      getUsers();
+      await carregarEstoque();
+
     } catch (erro) {
-      alert(erro.response?.data?.mensagem || "Erro ao excluir produto.");
+      console.error("Erro ao excluir produto:", erro);
+
+      alert(
+        erro.response?.data?.mensagem ||
+        "Não foi possível excluir o produto."
+      );
     }
   }
-
-  async function atualizarUsers(id) {
-    if (!isAdmin) return;
-
-    try {
-      await api.put(`estoque/atualizar/${id}`, {
-        nome: inputNome.current.value,
-        categoria: inputCategoria.current.value,
-        quantidade: inputQuantidade.current.value,
-        preco_unitario: inputPrecoUnitario.current.value
-      });
-
-      alert("Produto atualizado com sucesso!");
-      getUsers();
-    } catch (erro) {
-      alert(erro.response?.data?.mensagem || "Erro ao atualizar produto.");
-    }
-  }
-
-  function preencherFormulario(user) {
-    if (!isAdmin) return;
-
-    inputId.current.value = user.id;
-    inputNome.current.value = user.nome;
-    inputCategoria.current.value = user.categoria;
-    inputQuantidade.current.value = user.quantidade;
-    inputPrecoUnitario.current.value = user.preco_unitario;
-  }
-
-  useEffect(() => {
-    getUsers();
-  }, []);
 
   return (
-    <div className="container">
+    <main className="container py-4">
 
-      <button
-        className="estoque-voltar"
-        onClick={onVoltar}
-      >
-        ← Voltar ao menu
-      </button>
+      {/* CABEÇALHO */}
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <h1 className="fw-bold mb-1">Controle de Estoque</h1>
+          <p className="text-muted mb-0">
+            Consulte e gerencie os produtos cadastrados.
+          </p>
+        </div>
 
-      <h1>Estoque</h1>
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          onClick={onVoltar}
+        >
+          ← Voltar ao menu
+        </button>
+      </div>
 
-      <p>
-        Perfil: {isAdmin ? "Administrador" : "Funcionário"}
-      </p>
-
-      {isAdmin && (
-        <form onSubmit={(e) => e.preventDefault()}>
-          <h2>Cadastro de Estoque</h2>
-
-          <input
-            placeholder="ID"
-            name="id"
-            type="number"
-            ref={inputId}
-          />
-
-          <input
-            placeholder="Nome do Produto"
-            name="nome"
-            type="text"
-            ref={inputNome}
-          />
-
-          <input
-            placeholder="Categoria"
-            name="categoria"
-            type="text"
-            ref={inputCategoria}
-          />
-
-          <input
-            placeholder="Quantidade"
-            name="quantidade"
-            type="number"
-            ref={inputQuantidade}
-          />
-
-          <input
-            placeholder="Preço Unitário"
-            name="preco_unitario"
-            type="number"
-            step="0.01"
-            ref={inputPrecoUnitario}
-          />
-
-          <button type="button" onClick={createUsers}>
-            Cadastrar
-          </button>
+      {/* CADASTRO */}
+      <div className="card shadow-sm border-0 mb-4">
+        <div className="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h2 className="h5 fw-bold mb-1">Gerenciamento de estoque</h2>
+            <p className="text-muted mb-0">
+              Cadastre e acompanhe os produtos.
+            </p>
+          </div>
 
           <button
             type="button"
-            onClick={() => atualizarUsers(inputId.current.value)}
+            className="btn btn-primary"
+            onClick={abrirCadastro}
           >
-            Atualizar
+            + Cadastrar produto
           </button>
-        </form>
-      )}
-
-      {!isAdmin && (
-        <p>Você pode visualizar o estoque, mas não pode realizar alterações.</p>
-      )}
-
-      {users.map(user => (
-        <div key={user.id} className="card">
-          <div>
-            <p>ID: <span>{user.id}</span></p>
-            <p>Nome: <span>{user.nome}</span></p>
-            <p>Categoria: <span>{user.categoria}</span></p>
-            <p>Quantidade: <span>{user.quantidade}</span></p>
-            <p>Preço unitário: <span>{user.preco_unitario}</span></p>
-          </div>
-
-          {isAdmin && (
-            <>
-              <button onClick={() => deleteUsers(user.id)}>
-                <img src={Trash} alt="Lixeira" />
-              </button>
-
-              <button
-                onClick={() => preencherFormulario(user)}
-                className="atualizar-button"
-              >
-                <img src={Trashpng} alt="Lápis" />
-              </button>
-            </>
-          )}
         </div>
-      ))}
-    </div>
+      </div>
+
+      {/* FORMULÁRIO */}
+      {mostrarFormulario && (
+        <div className="card shadow-sm border-0 mb-4">
+          <div className="card-body">
+            <h2 className="h5 fw-bold mb-4">
+              {editando ? "Editar produto" : "Cadastrar produto"}
+            </h2>
+
+            <form onSubmit={salvarProduto}>
+              <div className="row g-3">
+
+                <div className="col-md-2">
+                  <label className="form-label">ID</label>
+                  <input
+                    type="number"
+                    name="id"
+                    className="form-control"
+                    value={formulario.id}
+                    onChange={handleChange}
+                    disabled={editando}
+                    required
+                  />
+                </div>
+
+                <div className="col-md-5">
+                  <label className="form-label">Nome do produto</label>
+                  <input
+                    type="text"
+                    name="nome"
+                    className="form-control"
+                    value={formulario.nome}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="col-md-5">
+                  <label className="form-label">Categoria</label>
+                  <input
+                    type="text"
+                    name="categoria"
+                    className="form-control"
+                    value={formulario.categoria}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">Quantidade</label>
+                  <input
+                    type="number"
+                    min="0"
+                    name="quantidade"
+                    className="form-control"
+                    value={formulario.quantidade}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">Preço unitário (R$)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    name="preco_unitario"
+                    className="form-control"
+                    value={formulario.preco_unitario}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+              </div>
+
+              <div className="d-flex gap-2 mt-4">
+                <button type="submit" className="btn btn-primary">
+                  {editando ? "Salvar alterações" : "Cadastrar produto"}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    limparFormulario();
+                    setMostrarFormulario(false);
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ERRO */}
+      {erro && (
+        <div className="alert alert-danger">
+          {erro}
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger ms-3"
+            onClick={carregarEstoque}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {/* LISTAGEM */}
+      <section>
+        <h2 className="h4 fw-bold mb-3">Produtos em estoque</h2>
+
+        {carregando ? (
+          <div className="text-center py-4">
+            <div className="spinner-border text-primary" role="status" />
+            <p className="text-muted mt-2">Carregando estoque...</p>
+          </div>
+        ) : estoque.length === 0 ? (
+          <div className="card shadow-sm border-0">
+            <div className="card-body text-center py-5">
+              <h5>Nenhum produto encontrado</h5>
+              <p className="text-muted mb-0">
+                Ainda não existem produtos cadastrados no estoque.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="row g-3">
+            {estoque.map((produto) => (
+              <div className="col-12 col-md-6 col-xl-4" key={produto.id}>
+                <div className="card h-100 shadow-sm border-0">
+                  <div className="card-body">
+                    <h3 className="h5 fw-bold mb-3">
+                      {produto.nome}
+                    </h3>
+
+                    <p className="mb-2">
+                      <strong>ID:</strong> {produto.id}
+                    </p>
+
+                    <p className="mb-2">
+                      <strong>Categoria:</strong> {produto.categoria}
+                    </p>
+
+                    <p className="mb-2">
+                      <strong>Quantidade:</strong> {produto.quantidade}
+                    </p>
+
+                    <p className="mb-0">
+                      <strong>Preço unitário:</strong>{" "}
+                      {Number(produto.preco_unitario).toLocaleString(
+                        "pt-BR",
+                        {
+                          style: "currency",
+                          currency: "BRL"
+                        }
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="card-footer bg-white d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-sm flex-fill"
+                      onClick={() => editarProduto(produto)}
+                    >
+                      Editar
+                    </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm flex-fill"
+                        onClick={() => excluirProduto(produto.id)}
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+    </main>
   );
 }
 
