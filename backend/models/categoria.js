@@ -2,6 +2,7 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
+
 const categoria = sequelize.define('Categoria', {
     id: {
         type: DataTypes.INTEGER,

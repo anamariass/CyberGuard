@@ -1,121 +1,167 @@
 
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
-const Produto = require('../models/produto');
+const Produto = require("../models/produto");
 
 const {
-  verificarToken,
-  autorizar
-} = require('../middlewares/autorizacao');
+    verificarToken,
+    autorizar
+} = require("../middlewares/autorizacao");
 
-console.log("produtoRoutes carregado!");
+console.log("produtoRouter carregado!");
 
-// CADASTRAR PRODUTO - SOMENTE ADMINISTRADOR
-router.post("/cadastrar", verificarToken, autorizar("administrador"), async (req, res) => {
-  try {
-    const produto = await Produto.create({
-      nome: req.body.nome,
-      descricao: req.body.descricao,
-      categoriaId: req.body.categoriaId,
-      quantidade: req.body.quantidade,
-      preco: req.body.preco,
-      dataentrada: req.body.dataentrada
-    });
+// CADASTRAR PRODUTO - ADMINISTRADOR E FUNCIONÁRIO
+router.post(
+    "/cadastrar",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const produto = await Produto.create({
+                nome: req.body.nome,
+                descricao: req.body.descricao,
+                categoriaId: req.body.categoriaId,
+                quantidade: req.body.quantidade,
+                preco: req.body.preco,
+                dataentrada: req.body.dataentrada
+            });
 
-    res.status(201).json(produto);
+            return res.status(201).json({
+                mensagem: "Produto cadastrado com sucesso!",
+                produto
+            });
 
-  } catch (erro) {
-    console.error("Erro ao cadastrar produto:", erro);
-    res.status(500).json({ erro: erro.message });
-  }
-});
+        } catch (erro) {
+            console.error("Erro ao cadastrar produto:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao cadastrar produto.",
+                erro: erro.message
+            });
+        }
+    }
+);
 
 // LISTAR PRODUTOS - ADMINISTRADOR E FUNCIONÁRIO
-router.get("/listar", verificarToken, autorizar("administrador", "funcionario"), async (req, res) => {
-  try {
-    const produtos = await Produto.findAll();
+router.get(
+    "/listar",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const produtos = await Produto.findAll();
 
-    res.status(200).json(produtos);
+            return res.status(200).json(produtos);
 
-  } catch (erro) {
-    console.error("Erro ao listar produtos:", erro);
-    res.status(500).json({ erro: erro.message });
-  }
-});
+        } catch (erro) {
+            console.error("Erro ao listar produtos:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao listar produtos.",
+                erro: erro.message
+            });
+        }
+    }
+);
 
 // BUSCAR PRODUTO POR ID - ADMINISTRADOR E FUNCIONÁRIO
-router.get("/:id", verificarToken, autorizar("administrador", "funcionario"), async (req, res) => {
-  try {
-    const dados = await Produto.findByPk(req.params.id);
+router.get(
+    "/:id",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const produto = await Produto.findByPk(req.params.id);
 
-    if (!dados) {
-      return res.status(404).json({
-        mensagem: "Produto não encontrado."
-      });
+            if (!produto) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
+                });
+            }
+
+            return res.status(200).json(produto);
+
+        } catch (erro) {
+            console.error("Erro ao buscar produto:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao buscar produto.",
+                erro: erro.message
+            });
+        }
     }
+);
 
-    res.status(200).json(dados);
+// ATUALIZAR PRODUTO - ADMINISTRADOR E FUNCIONÁRIO
+router.put(
+    "/atualizar/:id",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const [linhasAfetadas] = await Produto.update({
+                nome: req.body.nome,
+                descricao: req.body.descricao,
+                categoriaId: req.body.categoriaId,
+                quantidade: req.body.quantidade,
+                preco: req.body.preco,
+                dataentrada: req.body.dataentrada
+            }, {
+                where: { id: req.params.id }
+            });
 
-  } catch (erro) {
-    console.error("Erro ao buscar produto:", erro);
-    res.status(500).json({ erro: erro.message });
-  }
-});
+            if (linhasAfetadas === 0) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
+                });
+            }
 
-// ATUALIZAR PRODUTO - SOMENTE ADMINISTRADOR
-router.put("/atualizar/:id", verificarToken, autorizar("administrador"), async (req, res) => {
-  try {
-    const { id } = req.params;
+            return res.status(200).json({
+                mensagem: "Produto atualizado com sucesso!"
+            });
 
-    const [linhasAfetadas] = await Produto.update({
-      nome: req.body.nome,
-      descricao: req.body.descricao,
-      categoriaId: req.body.categoriaId,
-      quantidade: req.body.quantidade,
-      preco: req.body.preco,
-      dataentrada: req.body.dataentrada
-    }, {
-      where: { id: id }
-    });
+        } catch (erro) {
+            console.error("Erro ao atualizar produto:", erro);
 
-    if (linhasAfetadas === 0) {
-      return res.status(404).json({
-        mensagem: "Produto não encontrado!"
-      });
+            return res.status(500).json({
+                mensagem: "Erro ao atualizar produto.",
+                erro: erro.message
+            });
+        }
     }
+);
 
-    res.json({
-      mensagem: "Produto atualizado com sucesso!"
-    });
+// EXCLUIR PRODUTO - ADMINISTRADOR E FUNCIONÁRIO
+router.delete(
+    "/excluir/:id",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const linhasAfetadas = await Produto.destroy({
+                where: { id: req.params.id }
+            });
 
-  } catch (erro) {
-    console.error("Erro ao atualizar:", erro);
-    res.status(500).json({ erro: erro.message });
-  }
-});
+            if (linhasAfetadas === 0) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
+                });
+            }
 
-// EXCLUIR PRODUTO - SOMENTE ADMINISTRADOR
-router.delete("/excluir/:id", verificarToken, autorizar("administrador"), async (req, res) => {
-  try {
-    const linhasAfetadas = await Produto.destroy({
-      where: { id: req.params.id }
-    });
+            return res.status(200).json({
+                mensagem: "Produto excluído com sucesso!"
+            });
 
-    if (linhasAfetadas === 0) {
-      return res.status(404).json({
-        mensagem: "Produto não encontrado!"
-      });
+        } catch (erro) {
+            console.error("Erro ao excluir produto:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao excluir produto.",
+                erro: erro.message
+            });
+        }
     }
-
-    res.status(200).json({
-      mensagem: "Produto excluído com sucesso!"
-    });
-
-  } catch (erro) {
-    console.error("Erro ao excluir produto:", erro);
-    res.status(500).json({ erro: erro.message });
-  }
-});
+);
 
 module.exports = router;

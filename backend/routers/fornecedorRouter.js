@@ -1,139 +1,165 @@
-const express = require('express');
+
+const express = require("express");
 const router = express.Router();
-const sequelize = require("../config/db");
-const Fornecedor = require('../models/fornecedor');
+
+const Fornecedor = require("../models/fornecedor");
 
 const {
     verificarToken,
     autorizar
 } = require("../middlewares/autorizacao");
 
-console.log("fornecedorRoutes carregado!");
+console.log("fornecedorRouter carregado!");
 
-router.post("/cadastrar", async (req, res) => {
-    try {
-        const fornecedor = await Fornecedor.create({
-            nome: req.body.nome,
-            cnpj: req.body.cnpj,
-            telefone: req.body.telefone,
-            email: req.body.email,
-            endereco: req.body.endereco
-        });
-
-        res.status(201).json(fornecedor);
-
-    } catch (erro) {
-        console.log(erro);
-        res.status(500).json({
-            erro: erro.message
-        });
-    }
-});
-
-
-router.get("/listar", async (req, res) => {
-    try {
-        const fornecedore = await Fornecedor.findAll();
-
-        res.status(200).json(fornecedore);
-
-    } catch (error) {
-        console.error("listarFornecedores error:", error);
-
-        res.status(500).json({
-            error: error.message
-        });
-    }
-});
-
-
-router.get("/:id", async (req, res) => {
-    try {
-        const dados = await Fornecedor.findByPk(req.params.id);
-
-        if (!dados) {
-            return res.status(404).json({
-                mensagem: "Fornecedor não encontrado."
-            });
-        }
-
-        res.status(200).json(dados);
-
-    } catch (error) {
-        console.error("buscarFornecedor error:", error);
-
-        res.status(500).json({
-            error: error.message
-        });
-    }
-});
-
-
-router.put("/atualizar/:id", async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        const [linhasAfetadas] = await Fornecedor.update(
-            {
+// CADASTRAR FORNECEDOR - SOMENTE ADMINISTRADOR
+router.post(
+    "/cadastrar",
+    verificarToken,
+    autorizar("administrador"),
+    async (req, res) => {
+        try {
+            const fornecedor = await Fornecedor.create({
                 nome: req.body.nome,
                 cnpj: req.body.cnpj,
                 telefone: req.body.telefone,
                 email: req.body.email,
                 endereco: req.body.endereco
-            },
-            {
-                where: {
-                    id: id
-                }
-            }
-        );
+            });
 
-        if (linhasAfetadas === 0) {
-            return res.status(404).json({
-                mensagem: "Fornecedor não encontrado!"
+            return res.status(201).json({
+                mensagem: "Fornecedor cadastrado com sucesso!",
+                fornecedor
+            });
+
+        } catch (erro) {
+            console.error("Erro ao cadastrar fornecedor:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao cadastrar fornecedor.",
+                erro: erro.message
             });
         }
-
-        res.json({
-            mensagem: "Fornecedor atualizado com sucesso!"
-        });
-
-    } catch (erro) {
-        console.error("Erro ao atualizar:", erro);
-
-        res.status(500).json({
-            erro: erro.message
-        });
     }
-});
+);
 
+// LISTAR FORNECEDORES - ADMINISTRADOR E FUNCIONÁRIO
+router.get(
+    "/listar",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const fornecedores = await Fornecedor.findAll();
 
-router.delete("/excluir/:id", async (req, res) => {
-    try {
-        const linhasAfetadas = await Fornecedor.destroy({
-            where: {
-                id: req.params.id
-            }
-        });
+            return res.status(200).json(fornecedores);
 
-        if (linhasAfetadas === 0) {
-            return res.status(404).json({
-                mensagem: "Fornecedor não encontrado!"
+        } catch (erro) {
+            console.error("Erro ao listar fornecedores:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao listar fornecedores.",
+                erro: erro.message
             });
         }
-
-        res.status(200).json({
-            mensagem: "Fornecedor excluído com sucesso!"
-        });
-
-    } catch (error) {
-        console.error("excluirFornecedor error:", error);
-
-        res.status(500).json({
-            error: error.message
-        });
     }
-});
+);
 
+// BUSCAR FORNECEDOR POR ID - ADMINISTRADOR E FUNCIONÁRIO
+router.get(
+    "/:id",
+    verificarToken,
+    autorizar("administrador", "funcionario"),
+    async (req, res) => {
+        try {
+            const fornecedor = await Fornecedor.findByPk(req.params.id);
+
+            if (!fornecedor) {
+                return res.status(404).json({
+                    mensagem: "Fornecedor não encontrado."
+                });
+            }
+
+            return res.status(200).json(fornecedor);
+
+        } catch (erro) {
+            console.error("Erro ao buscar fornecedor:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao buscar fornecedor.",
+                erro: erro.message
+            });
+        }
+    }
+);
+
+// ATUALIZAR FORNECEDOR - SOMENTE ADMINISTRADOR
+router.put(
+    "/atualizar/:id",
+    verificarToken,
+    autorizar("administrador"),
+    async (req, res) => {
+        try {
+            const [linhasAfetadas] = await Fornecedor.update({
+                nome: req.body.nome,
+                cnpj: req.body.cnpj,
+                telefone: req.body.telefone,
+                email: req.body.email,
+                endereco: req.body.endereco
+            }, {
+                where: { id: req.params.id }
+            });
+
+            if (linhasAfetadas === 0) {
+                return res.status(404).json({
+                    mensagem: "Fornecedor não encontrado."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Fornecedor atualizado com sucesso!"
+            });
+
+        } catch (erro) {
+            console.error("Erro ao atualizar fornecedor:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao atualizar fornecedor.",
+                erro: erro.message
+            });
+        }
+    }
+);
+
+// EXCLUIR FORNECEDOR - SOMENTE ADMINISTRADOR
+router.delete(
+    "/excluir/:id",
+    verificarToken,
+    autorizar("administrador"),
+    async (req, res) => {
+        try {
+            const linhasAfetadas = await Fornecedor.destroy({
+                where: { id: req.params.id }
+            });
+
+            if (linhasAfetadas === 0) {
+                return res.status(404).json({
+                    mensagem: "Fornecedor não encontrado."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Fornecedor excluído com sucesso!"
+            });
+
+        } catch (erro) {
+            console.error("Erro ao excluir fornecedor:", erro);
+
+            return res.status(500).json({
+                mensagem: "Erro ao excluir fornecedor.",
+                erro: erro.message
+            });
+        }
+    }
+);
 
 module.exports = router;

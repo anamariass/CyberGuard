@@ -19,9 +19,9 @@ router.get(
             const produtos = await estoque.findAll();
             res.json(produtos);
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao listar os produtos.",
-                erro: erro.message
+                mensagem: "Erro ao listar o estoque."
             });
         }
     }
@@ -45,9 +45,9 @@ router.get(
 
             res.json(produto);
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao consultar o produto.",
-                erro: erro.message
+                mensagem: "Erro ao consultar o produto."
             });
         }
     }
@@ -57,7 +57,7 @@ router.get(
 router.post(
     "/cadastrar",
     verificarToken,
-    autorizar("administrador"),
+    autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
             const {
@@ -81,9 +81,9 @@ router.post(
                 produto
             });
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao cadastrar o produto.",
-                erro: erro.message
+                mensagem: "Erro ao cadastrar o produto."
             });
         }
     }
@@ -93,7 +93,7 @@ router.post(
 router.put(
     "/atualizar/:id",
     verificarToken,
-    autorizar("administrador"),
+    autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
             const { id } = req.params;
@@ -125,9 +125,9 @@ router.put(
                 produto
             });
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao atualizar o produto.",
-                erro: erro.message
+                mensagem: "Erro ao atualizar o produto."
             });
         }
     }
@@ -137,7 +137,7 @@ router.put(
 router.patch(
     "/alterar/:id",
     verificarToken,
-    autorizar("administrador"),
+    autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
             const { id } = req.params;
@@ -179,9 +179,9 @@ router.patch(
                 produto
             });
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao alterar o produto.",
-                erro: erro.message
+                mensagem: "Erro ao alterar o produto."
             });
         }
     }
@@ -209,9 +209,9 @@ router.delete(
                 mensagem: "Produto excluído!"
             });
         } catch (erro) {
+            console.error(erro);
             res.status(500).json({
-                mensagem: "Erro ao excluir o produto.",
-                erro: erro.message
+                mensagem: "Erro ao excluir o produto."
             });
         }
     }
