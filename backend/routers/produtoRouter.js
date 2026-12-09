@@ -3,6 +3,12 @@ const express = require("express");
 const router = express.Router();
 
 const Produto = require("../models/produto");
+const Estoque = require("../models/estoque");
+const include = [{ model: Estoque, as: "estoque", attributes: ["id", "quantidade"] }];
+function apresentar(registro) {
+    const produto = registro.toJSON();
+    return { ...produto, quantidade: produto.estoque?.quantidade ?? produto.quantidade };
+}
 
 const {
     verificarToken,
@@ -50,7 +56,7 @@ router.get(
     autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
-            const produtos = await Produto.findAll();
+            const produtos = (await Produto.findAll({ include })).map(apresentar);
 
             return res.status(200).json(produtos);
 
@@ -72,7 +78,7 @@ router.get(
     autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
-            const produto = await Produto.findByPk(req.params.id);
+            const produto = await Produto.findByPk(req.params.id, { include });
 
             if (!produto) {
                 return res.status(404).json({
@@ -80,7 +86,7 @@ router.get(
                 });
             }
 
-            return res.status(200).json(produto);
+            return res.status(200).json(apresentar(produto));
 
         } catch (erro) {
             console.error("Erro ao buscar produto:", erro);
@@ -104,7 +110,7 @@ router.put(
                 nome: req.body.nome,
                 descricao: req.body.descricao,
                 categoriaId: req.body.categoriaId,
-                quantidade: req.body.quantidade,
+                ...(await Estoque.findOne({ where: { produtoId: req.params.id } }) ? {} : { quantidade: req.body.quantidade }),
                 preco: req.body.preco,
                 dataentrada: req.body.dataentrada
             }, {
@@ -139,6 +145,7 @@ router.delete(
     autorizar("administrador", "funcionario"),
     async (req, res) => {
         try {
+            if (await Estoque.findOne({ where: { produtoId: req.params.id } })) return res.status(409).json({ mensagem: "Exclua o estoque vinculado antes de excluir o produto." });
             const linhasAfetadas = await Produto.destroy({
                 where: { id: req.params.id }
             });

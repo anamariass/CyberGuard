@@ -7,6 +7,8 @@ const passport = require("../config/passport");
 const Usuario = require("../models/usuario");
 const { verificarToken, autorizar } = require("../middlewares/autorizacao");
 
+
+
 // CADASTRAR USUÁRIO
 router.post(
     "/cadastrar",

@@ -67,39 +67,39 @@ function Menu({
         <nav className="navegacao">
 
           <button className="item-menu ativo">
-            <span>🏠</span>
+            <span>●</span>
             Início
           </button>
 
           <button className="item-menu" onClick={onEstoque}>
-            <span>📦</span>
+            <span>●</span>
             Estoque
           </button>
 
           <button className="item-menu" onClick={onProdutos}>
-            <span>🖥️</span>
+            <span>●</span>
             Produtos
           </button>
 
           <button className="item-menu" onClick={onFornecedores}>
-            <span>🚛</span>
+            <span>●</span>
             Fornecedores
           </button>
 
           <button className="item-menu" onClick={onCategoria}>
-            <span>📁</span>
+            <span>●</span>
             Categorias
           </button>
 
           {isAdmin && (
             <button className="item-menu" onClick={onUsuario}>
-              <span>👥</span>
+              <span>●</span>
               Usuários
             </button>
           )}
 
           <button className="item-menu" onClick={onMovimentacao}>
-            <span>🔄</span>
+            <span>●</span>
             Movimentações
           </button>
 

@@ -1,86 +1,169 @@
+.tela-cadastro,
+.tela-cadastro * {
+  box-sizing: border-box;
+}
 
 .tela-cadastro {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f4d8b1;
-  padding: 20px;
+  padding: 40px 24px;
+  background: radial-gradient(ellipse at 12% 10%, #fff3da 0%, transparent 55%),
+  linear-gradient(135deg, #FFEBC5, #FFDA96);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #65340e;
 }
 
-.form-cadastro {
+.tela-cadastro .form-cadastro {
   width: 100%;
-  max-width: 430px;
-  background: white;
-  padding: 40px;
-  border-radius: 15px;
+  max-width: 535px;
+  margin: 0;
+  padding: 42px 48px;
+  background: #FCFBF8;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 28px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 20px 55px rgba(145, 82, 13, .12);
 }
 
-.form-cadastro h1 {
-  color: #65451e;
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.form-cadastro h2 {
-  color: #a47d32;
-  font-size: 17px;
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.form-cadastro label {
-  color: #65451e;
-  margin-bottom: 7px;
-  font-weight: bold;
-}
-
-.form-cadastro input {
-  padding: 12px;
-  border: 1px solid #d5c3a8;
-  border-radius: 7px;
+.tela-cadastro .form-cadastro::before {
+  content: "CG";
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 70px;
+  height: 70px;
   margin-bottom: 18px;
-  outline: none;
+  border-radius: 50%;
+  background: #fff0d5;
+  color: #D67B0B;
+  font-size: 24px;
+  font-weight: 900;
 }
 
-.form-cadastro input:focus {
-  border-color: #a47d32;
-}
-
-.form-cadastro button {
-  background: #a47d32;
-  color: white;
-  border: none;
-  padding: 13px;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.form-cadastro button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.form-cadastro p {
+.tela-cadastro .form-cadastro h1 {
+  margin: 0 0 10px;
+  color: #713608;
   text-align: center;
-  margin-top: 20px;
-  color: #65451e;
+  font-size: clamp(30px, 5vw, 38px);
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -.7px;
 }
 
-.form-cadastro a {
-  color: #a47d32;
-  font-weight: bold;
+.tela-cadastro .form-cadastro h2 {
+  margin: 0 0 32px;
+  color: #806b55;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.mensagem-erro {
-  color: red !important;
+.tela-cadastro .form-cadastro label {
+  color: #63370e;
+  margin: 0 0 9px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.mensagem-sucesso {
-  color: green !important;
+.tela-cadastro .form-cadastro input {
+  width: 100%;
+  min-height: 51px;
+  padding: 13px 16px;
+  margin: 0 0 22px;
+  border: 1px solid #dcd5cb;
+  border-radius: 12px;
+  background: #E6EEFB;
+  color: #30251b;
+  font: inherit;
+  font-size: 15px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.tela-cadastro .form-cadastro input::placeholder { color: #82786c; }
+.tela-cadastro .form-cadastro input:focus {
+  outline: none;
+  border-color: #F99B12;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(230, 133, 18, .22);
+}
+
+.tela-cadastro .form-cadastro button {
+  width: 100%;
+  min-height: 55px;
+  margin: 10px 0 0;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #F99B12, #F07800);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, filter .2s;
+}
+
+.tela-cadastro .form-cadastro button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(185, 83, 0, .22);
+}
+.tela-cadastro .form-cadastro button:disabled { opacity: .65; cursor: not-allowed; }
+.tela-cadastro .form-cadastro button:focus-visible,
+.tela-cadastro .form-cadastro a:focus-visible {
+  outline: 3px solid #854009;
+  outline-offset: 4px;
+}
+
+.tela-cadastro .form-cadastro > p:last-child {
+  margin: 30px 0 0;
+  padding-top: 25px;
+  border-top: 1px solid #e7dfd3;
+  text-align: center;
+  color: #695441;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.tela-cadastro .form-cadastro a {
+  color: #D67B0B;
+  font-weight: 800;
+  text-decoration: none;
+}
+.tela-cadastro .form-cadastro a:hover { text-decoration: underline; }
+
+.tela-cadastro .form-cadastro .mensagem-erro,
+.tela-cadastro .form-cadastro .mensagem-sucesso {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.tela-cadastro .form-cadastro .mensagem-erro {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.tela-cadastro .form-cadastro .mensagem-sucesso {
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+@media (max-width: 600px) {
+  .tela-cadastro { padding: 24px 16px; }
+  .tela-cadastro .form-cadastro { padding: 30px 24px; border-radius: 22px; }
+  .tela-cadastro .form-cadastro input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tela-cadastro .form-cadastro input,
+  .tela-cadastro .form-cadastro button { transition: none; }
+  .tela-cadastro .form-cadastro button:hover:not(:disabled) { transform: none; }
 }

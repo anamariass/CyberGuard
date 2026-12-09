@@ -57,21 +57,22 @@ function Produtos({ onVoltar }) {
   }
 
   function selecionarProduto(produto) {
+    setProdutoEditando(produto.id);
+    setMostrarFormulario(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  useEffect(() => {
+    if (!mostrarFormulario || produtoEditando === null) return;
+    const produto = produtos.find(p => p.id === produtoEditando);
+    if (!produto || !inputNomeRef.current) return;
     inputNomeRef.current.value = produto.nome || "";
     inputDescricaoRef.current.value = produto.descricao || "";
     inputCategoriaRef.current.value = produto.categoriaId || "";
     inputQuantidadeRef.current.value = produto.quantidade ?? "";
     inputPrecoRef.current.value = produto.preco ?? "";
-
-    inputDataEntradaRef.current.value = produto.dataentrada
-      ? String(produto.dataentrada).split("T")[0]
-      : "";
-
-    setProdutoEditando(produto.id);
-    setMostrarFormulario(true);
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+    inputDataEntradaRef.current.value = produto.dataentrada ? String(produto.dataentrada).split("T")[0] : "";
+  }, [mostrarFormulario, produtoEditando, produtos, categorias]);
 
   async function salvarProduto(event) {
     event.preventDefault();
@@ -225,13 +226,14 @@ function Produtos({ onVoltar }) {
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label">Quantidade</label>
+                  <label className="form-label">Quantidade {produtos.find(p => p.id === produtoEditando)?.estoque ? "(gerenciada no Estoque)" : "(inicial)"}</label>
                   <input
                     type="number"
                     className="form-control"
                     placeholder="Digite a quantidade"
                     min="0"
                     ref={inputQuantidadeRef}
+                    readOnly={!!produtos.find(p => p.id === produtoEditando)?.estoque}
                     required
                   />
                 </div>

@@ -4,6 +4,7 @@ import api from "../../../api";
 
 function Estoque({ onVoltar }) {
   const [estoque, setEstoque] = useState([]);
+  const [produtos, setProdutos] = useState([]);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editando, setEditando] = useState(false);
   const [carregando, setCarregando] = useState(true);
@@ -14,10 +15,8 @@ function Estoque({ onVoltar }) {
 
   const [formulario, setFormulario] = useState({
     id: "",
-    nome: "",
-    categoria: "",
-    quantidade: "",
-    preco_unitario: ""
+    produtoId: "",
+      quantidade: ""
   });
 
   // CARREGAR ESTOQUE
@@ -37,8 +36,18 @@ function Estoque({ onVoltar }) {
     }
   }
 
+  async function carregarProdutos() {
+    try {
+      const resposta = await api.get("/produtos/listar");
+      setProdutos(Array.isArray(resposta.data) ? resposta.data : []);
+    } catch (erro) {
+      setErro("Não foi possível carregar os produtos.");
+    }
+  }
+
   useEffect(() => {
     carregarEstoque();
+    carregarProdutos();
   }, []);
 
   // ALTERAR CAMPOS
@@ -55,10 +64,8 @@ function Estoque({ onVoltar }) {
   function limparFormulario() {
     setFormulario({
       id: "",
-      nome: "",
-      categoria: "",
-      quantidade: "",
-      preco_unitario: ""
+      produtoId: "",
+      quantidade: ""
     });
 
     setEditando(false);
@@ -74,10 +81,8 @@ function Estoque({ onVoltar }) {
   function editarProduto(produto) {
     setFormulario({
       id: produto.id,
-      nome: produto.nome,
-      categoria: produto.categoria,
-      quantidade: produto.quantidade,
-      preco_unitario: produto.preco_unitario
+      produtoId: produto.produtoId ?? "",
+      quantidade: produto.quantidade
     });
 
     setEditando(true);
@@ -89,12 +94,7 @@ function Estoque({ onVoltar }) {
     e.preventDefault();
 
     try {
-      const dados = {
-        nome: formulario.nome,
-        categoria: formulario.categoria,
-        quantidade: Number(formulario.quantidade),
-        preco_unitario: Number(formulario.preco_unitario)
-      };
+      const dados = { quantidade: Number(formulario.quantidade) };
 
       if (editando) {
         await api.put(
@@ -106,6 +106,7 @@ function Estoque({ onVoltar }) {
       } else {
         await api.post("/estoque/cadastrar", {
           id: Number(formulario.id),
+          produtoId: Number(formulario.produtoId),
           ...dados
         });
 
@@ -217,28 +218,15 @@ function Estoque({ onVoltar }) {
                   />
                 </div>
 
-                <div className="col-md-5">
-                  <label className="form-label">Nome do produto</label>
-                  <input
-                    type="text"
-                    name="nome"
-                    className="form-control"
-                    value={formulario.nome}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-5">
-                  <label className="form-label">Categoria</label>
-                  <input
-                    type="text"
-                    name="categoria"
-                    className="form-control"
-                    value={formulario.categoria}
-                    onChange={handleChange}
-                    required
-                  />
+                <div className="col-md-10">
+                  <label className="form-label">Produto cadastrado</label>
+                  <select name="produtoId" className="form-select" value={formulario.produtoId}
+                    onChange={handleChange} disabled={editando} required={!editando}>
+                    <option value="">{editando ? "Registro antigo sem vínculo" : "Selecione um produto"}</option>
+                    {produtos.filter(p => editando || !estoque.some(e => e.produtoId === p.id)).map(p => (
+                      <option key={p.id} value={p.id}>{p.nome}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="col-md-6">
@@ -249,20 +237,6 @@ function Estoque({ onVoltar }) {
                     name="quantidade"
                     className="form-control"
                     value={formulario.quantidade}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Preço unitário (R$)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    name="preco_unitario"
-                    className="form-control"
-                    value={formulario.preco_unitario}
                     onChange={handleChange}
                     required
                   />
@@ -334,7 +308,7 @@ function Estoque({ onVoltar }) {
                     </h3>
 
                     <p className="mb-2">
-                      <strong>ID:</strong> {produto.id}
+                      <strong>ID:</strong> {produto.id} — Produto: {produto.produtoId ?? "Sem vínculo"}
                     </p>
 
                     <p className="mb-2">
